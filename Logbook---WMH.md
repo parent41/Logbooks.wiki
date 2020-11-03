@@ -1,5 +1,5 @@
 ## 16-10-2020
-Ran CIVET on ADB
+### Ran CIVET on ADB
 * T1 : /data/chamal/projects/aurelie/T2star_MP2RAGE/mprage-scan
 * Masks : /data/chamal/projects/aurelie/T2star_MP2RAGE/brainmask
 * * 154 masks for 198 t1s = 44 t1s without masks, problem?
@@ -8,7 +8,7 @@ Ran CIVET on ADB
 * * Didn’t QC all the ‘verify’ pictures
 
 ## 19-10-2020
-CIVET : Cortical thickness analysis between ADB groups
+### CIVET : Cortical thickness analysis between ADB groups
 * R code : 
 > > `library (RMINC)
 data <- read.csv('/data/chamal/projects/paroli/CIVET_ADB/ADB_group_age_sex_v2.csv')
@@ -30,3 +30,53 @@ q()`
 > > https://user-images.githubusercontent.com/61847926/98015411-bf98e600-1dca-11eb-81bf-833660d5c40e.png
 * F-table right hemisphere
 > > https://user-images.githubusercontent.com/61847926/98015383-b740ab00-1dca-11eb-9b98-9657f2e97c51.png
+## 28-10-2020
+### WMH segmentation ADB : Subject QC (/data/chamal/projects/paroli/WMH_subject_exclusions.xlsx)
+* Take only subjects with a motion score <=2 (see /data/chamal/projects/aurelie/ADB_data/ADB_QC.ods and /data/chamal/projects/aurelie/Prevent_AD/prevent_AD_QC.ods)
+* Check duplicate scans of subjects which passed the motion QC to take the best scan (took the same ones chosen by Aurélie in /data/chamal/projects/aurelie/ADB_data/ADB_QC.ods)
+* * ADB0060 T1: Accepted: ADB0060-11-MPRAGEADNI_iPAT2_1.mnc; Rejected: ADB0060-11-MPRAGEADNI_iPAT2_2.mnc
+* * ADB0060 T2: Accepted: ADB0060-10-T2w_space_1.mnc; Rejected: ADB0060-10-T2w_space_2.mnc
+* * ADB0195 T1: Accepted: ADB0195-11-MPRAGEADNI_iPAT2_1.mnc; Rejected: ADBO195-11-MPRAGEADNI_iPAT2_1.mnc
+* * ADB0195 T2: Accepted: ADB0195-10-T2w_space_1.mnc; Rejected: ADBO195-10-T2w_space_1.mnc
+* * ADB0256 T1: Accepted: ADB0256-5-MPRAGEADNI_iPAT2_1.mnc; Rejected: ADB0256-7-MPRAGEADNI_iPAT2_1.mnc
+* * ADB0256 T2: Accepted: ADB0256-4-T2w_space_1.mnc; Rejected: ADB0256-6-T2w_space_1.mnc
+* * ADB0271 T2: Accepted: ADB0271-12-T2w_space_1.mnc; Rejected: ADB0271-10-T2w_space_1.mnc
+## 02-11-2020
+### Test WMH segmentation tool in Niagara
+* Bash code : 
+> > `python ./WMHSP.py -c RF -i WMH_subjects_test_niagara.csv -d Y -m model_t1w_mask.mnc -f 10 -o output/ -t Preprocessed/ -e PT -n WMH_subjects_test_niagara.csv -p Trained_Classifiers/`
+* * WMH_subjects_test_niagara.csv : T1 and T2 file of ADB0002
+* Bash errors
+> > `spawn: exec of minc_modify_header failed: Argument list too long
+nu_evaluate: crashed while running minc_modify_header (termination status=65280)
+nu_correct: crashed while running nu_evaluate (termination status=65280)`
+* * Does not seem to be a problem for the preprocessing step
+> > `/scinet/intel/2019u4/intelpython3/lib/python3.6/site-packages/sklearn/base.py:253: UserWarning: Trying to unpickle estimator DecisionTreeClassifier from version pre-0.18 when using version 0.20.3. This might lead to breaking code or invalid results. Use at your own risk.
+  UserWarning)
+Traceback (most recent call last):
+  File "./WMHSP.py", line 1566, in <module>
+    main(sys.argv[1:])
+  File "./WMHSP.py", line 1381, in main
+    clf=joblib.load(path_saved_classifier)
+  File "/scinet/intel/2019u4/intelpython3/lib/python3.6/site-packages/sklearn/externals/joblib/numpy_pickle.py", line 598, in load
+    obj = _unpickle(fobj, filename, mmap_mode)
+  File "/scinet/intel/2019u4/intelpython3/lib/python3.6/site-packages/sklearn/externals/joblib/numpy_pickle.py", line 526, in _unpickle
+    obj = unpickler.load()
+  File "/scinet/intel/2019u4/intelpython3/lib/python3.6/pickle.py", line 1050, in load
+    dispatch[key[0]](self)
+  File "/scinet/intel/2019u4/intelpython3/lib/python3.6/site-packages/sklearn/externals/joblib/numpy_pickle.py", line 339, in load_build
+    Unpickler.load_build(self)
+  File "/scinet/intel/2019u4/intelpython3/lib/python3.6/pickle.py", line 1507, in load_build
+    setstate(state)
+  File "sklearn/tree/_tree.pyx", line 649, in sklearn.tree._tree.Tree.__setstate__
+KeyError: 'max_depth'`
+* * After the preprocessing step is done, but cannot complete the segmentation (output folder empty)
+### Do preprocessing step for WMH for the ADB subjects previously chosen in Niagara
+* Make one csv per subject
+* * Using /data/chamal/projects/paroli/WMH_ADB/make_individual_csv_niagara.py
+* * Result : one csv per subject in /data/chamal/projects/paroli/WMH_ADB/input
+* Load modules in Niagara
+> > `module load cobralab/2019b`
+* Start job in Niagara
+> > `qbatch -N WMH_ADB_2 -w 12:00:00 joblist`
+* Result : All (?) preprocessed files for WMH segmentation in /data/chamal/projects/paroli/WMH_ADB/Preprocessed
