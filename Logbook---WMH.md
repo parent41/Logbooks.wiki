@@ -27,4 +27,6 @@ write.table(x=vs_right[,"tvalue-GroupsFAMHX"], col.names=FALSE, row.names=FALSE,
 write.table(x=vs_right[,"tvalue-GroupsMCI"], col.names=FALSE, row.names=FALSE, file="civet_ADB_HCvsMCI_rh_contrast_21-10-2020.txt")
 q()`
 * F-table left hemisphere
-> > 
+> > https://user-images.githubusercontent.com/61847926/98015411-bf98e600-1dca-11eb-81bf-833660d5c40e.png
+* F-table right hemisphere
+> > https://user-images.githubusercontent.com/61847926/98015383-b740ab00-1dca-11eb-9b98-9657f2e97c51.png
