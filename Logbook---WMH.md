@@ -1,6 +1,7 @@
 ## 16-10-2020
 ### Ran CIVET on ADB
 T1 : /data/chamal/projects/aurelie/T2star_MP2RAGE/mprage-scan
+
 Masks : /data/chamal/projects/aurelie/T2star_MP2RAGE/brainmask
 * 154 masks for 198 t1s = 44 t1s without masks, problem?
 
