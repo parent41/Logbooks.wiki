@@ -87,6 +87,8 @@ done
 ```
 Make sure move_surface_along_flipped_vector is in working directory
 
+Create output folder named 'new_surfaces'
+
 Run code
 
 ```
