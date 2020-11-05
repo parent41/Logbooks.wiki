@@ -172,3 +172,6 @@ Modify file to fit ADB sample
 * See /data/chamal/projects/paroli/BSC_validation/ADB_HC/ADB_sigmoid_new_left_unsmoothed.R
 
 ### New standardized method
+
+Adapt code and files for a standardized method
+See https://github.com/parent41/oli
