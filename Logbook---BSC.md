@@ -146,4 +146,15 @@ do
 done
 ```
 
-TO DO : ADB0033_t1 REMOVED BY ACCIDENT, COPY BACK THE SCAN FROM /data/chamal/projects/aurelie/T2star_MP2RAGE/mprage-scan
+Run the code for each fraction, and for white and gray matter
+```
+./sample_gray_surfaces_ADB 25
+./sample_gray_surfaces_ADB 18_75
+./sample_gray_surfaces_ADB 12_5
+./sample_gray_surfaces_ADB 6_25
+
+./sample_white_surfaces_ADB 25
+./sample_white_surfaces_ADB 18_75
+./sample_white_surfaces_ADB 12_5
+./sample_white_surfaces_ADB 6_25
+```
