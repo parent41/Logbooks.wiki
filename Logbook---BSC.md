@@ -167,3 +167,8 @@ Sample GM/WM boundary and mid surface
 Not done yet
 
 ### fit sigmoid to ADB samples
+
+Modify file to fit ADB sample
+* See /data/chamal/projects/paroli/BSC_validation/ADB_HC/ADB_sigmoid_new_left_unsmoothed.R
+
+### New standardized method
