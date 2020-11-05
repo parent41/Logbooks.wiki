@@ -158,3 +158,12 @@ Run the code for each fraction, and for white and gray matter
 ./sample_white_surfaces_ADB 12_5
 ./sample_white_surfaces_ADB 6_25
 ```
+Sample GM/WM boundary and mid surface
+* With sample_50_surfaces_ADB and sample_boundary_surfaces_ADB files
+
+## 05-11-2020
+### Do outlier removal ??
+
+Not done yet
+
+### fit sigmoid to ADB samples
