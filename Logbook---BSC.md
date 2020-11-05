@@ -95,3 +95,12 @@ Run code
 ```
 ./flip_ADB_surfaces
 ```
+
+### Sample intensities from new surfaces
+
+Create scans folder in working directory
+
+Copy preprocessed T1s in scans
+* I took the ones in /data/chamal/projects/aurelie/T2star_MP2RAGE/mprage-scan for ADB
+
+Modify sample_gray_surfaces code to fit ADB (new code at /data/chamal/projects/paroli/BSC_validation/ADB_HC/sample_gray_surfaces_ADB)
