@@ -104,3 +104,46 @@ Copy preprocessed T1s in scans
 * I took the ones in /data/chamal/projects/aurelie/T2star_MP2RAGE/mprage-scan for ADB
 
 Modify sample_gray_surfaces code to fit ADB (new code at /data/chamal/projects/paroli/BSC_validation/ADB_HC/sample_gray_surfaces_ADB)
+
+```
+#!/bin/bash
+# This function samples the intensity at each vertex of the new white surfaces.
+
+fraction=$1
+
+module unload minc-toolkit
+module load CIVET/1.1.12
+
+for file in scans/*_t1.mnc
+do
+        volume_object_evaluate $file "$fraction"_surfaces/$(basename $file _t1.mnc)_"$fraction"_surface_left.obj new_samples/$(basename $file _t1.mnc)_"$fraction"_left_GM.txt
+done
+
+for file in scans/*_t1.mnc
+do
+        volume_object_evaluate $file "$fraction"_surfaces/$(basename $file _t1.mnc)_"$fraction"_surface_right.obj new_samples/$(basename $file _t1.mnc)_"$fraction"_right_GM.txt
+done
+```
+
+Same for sample_white_surfaces
+```
+#!/bin/bash
+# This function samples the intensity at each vertex of the new white surfaces.
+
+fraction=$1
+
+module unload minc-toolkit
+module load CIVET/1.1.12
+
+for file in scans/*_t1.mnc
+do
+        volume_object_evaluate $file new_white_surfaces/$(basename $file _t1.mnc)_"$fraction"_surface_left_WM.obj new_samples/$(basename $file _t1.mnc)_"$fraction"_left_WM.txt
+done
+
+for file in scans/*_t1.mnc
+do
+        volume_object_evaluate $file new_white_surfaces/$(basename $file _t1.mnc)_"$fraction"_surface_right_WM.obj new_samples/$(basename $file _t1.mnc)_"$fraction"_right_WM.txt
+done
+```
+
+TO DO : ADB0033_t1 REMOVED BY ACCIDENT, COPY BACK THE SCAN FROM /data/chamal/projects/aurelie/T2star_MP2RAGE/mprage-scan
