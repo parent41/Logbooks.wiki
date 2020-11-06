@@ -107,3 +107,46 @@ Start job in Niagara
 qbatch -N WMH_ADB_2 -w 12:00:00 joblist`
 ```
 Result : All (?) preprocessed files for WMH segmentation in /data/chamal/projects/paroli/WMH_ADB/Preprocessed
+
+## 06-11-20
+### Try to run WMH segmentation with python 2 in CIC (with previously preprocessed files)
+load modules
+```
+module load anaconda/2.5
+module load  minc-toolkit/1.0.01
+module load pyminc/0.4
+```
+Run code
+```
+python ./WMHSP_py2.py -c RF -i WMH_subjects_test.csv -d N -m model_t1w_mask.mnc -f 10 -o output/ -t Preprocessed/ -e PT -n WMH_subjects_test.csv -p Trained_classifiers/
+```
+Bash error
+```
+Traceback (most recent call last):
+  File "./WMHSP_py2.py", line 1567, in <module>
+    main(sys.argv[1:])
+  File "./WMHSP_py2.py", line 1397, in main
+    print(Mask_Files_Test[i])
+IndexError: string index out of range
+```
+* No data in Mask_Files_Test variable
+
+Mask_Files_Test definition code (lines 365-380) in WMHSP_py2.py
+```
+def get_addressess(TestList):
+          
+    InputListInfo_Test = load_csv(TestList)    
+    ID_Test = InputListInfo_Test['Subjects']
+    if 'XFMs' in InputListInfo_Test:    
+        XFM_Files_Test = InputListInfo_Test['XFMs']
+        xfmf = 'exists'
+    else:
+        xfmf = ''
+        XFM_Files_Test = ''
+    if 'Masks' in InputListInfo_Test:    
+        Mask_Files_Test = InputListInfo_Test['Masks']
+        maskf = 'exists'
+    else:
+        maskf = ''
+        Mask_Files_Test = ''
+```
