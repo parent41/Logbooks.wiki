@@ -175,3 +175,14 @@ Modify file to fit ADB sample
 
 Adapt code and files for a standardized method
 See https://github.com/parent41/oli
+
+## 07-11-2020
+### Copy t1-t2 ratio files for ADB
+from /data/chamal/projects/aurelie/T1-T2-ratio/ADB/T1-T2-ratio
+to /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized/T1-T2-ratio
+
+Say if there is a t1-t2-ratio file for each ADB subjects in /data/chamal/projects/paroli/BSC_validation/BSC_ADB_HC.csv
+
+ADB Subjects who had t1-t2-ratio file but didn't pass previous exclusions (subjects other than HC?)
+* ADB0026, ADB0030, ADB0043, ADB0059, ADB0068, ADB0081, ADB0087, ADB0094, ADB0101, ADB0103, ADB0118, ADB0137, ADB0146, ADB0169, ADB0172, ADB0175, ADB0186
+* Deleted from /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized/T1-T2-ratio
