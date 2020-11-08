@@ -186,3 +186,31 @@ Say if there is a t1-t2-ratio file for each ADB subjects in /data/chamal/project
 ADB Subjects who had t1-t2-ratio file but didn't pass previous exclusions (subjects other than HC?)
 * ADB0026, ADB0030, ADB0043, ADB0059, ADB0068, ADB0081, ADB0087, ADB0094, ADB0101, ADB0103, ADB0118, ADB0137, ADB0146, ADB0169, ADB0172, ADB0175, ADB0186
 * Deleted from /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized/T1-T2-ratio
+
+## 08-11-2020
+### Use correct T1s for ADB
+Used the wrong t1s, they weren't in MNI space, so I deleted all the t1s in /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized
+Instead used the t1s from 'final' folder in CIVET output, and copied them in ADB_HC_standardized/scans
+* scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/final/* /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized/scans
+
+Redo samples with new t1s
+```
+./methods/sample_surfaces GM_50
+./methods/sample_surfaces GM_25
+./methods/sample_surfaces GM_18_75
+./methods/sample_surfaces GM_12_5
+./methods/sample_surfaces GM_6_25
+./methods/sample_surfaces WM_0
+./methods/sample_surfaces WM_6_25
+./methods/sample_surfaces WM_12_5
+./methods/sample_surfaces WM_18_75
+./methods/sample_surfaces WM_25
+```
+
+Try to run sigmoid_unsmoothed_left.R with new t1s
+```
+Rscript sigmoid_unsmoothed_left.R ADB0005
+```
+
+Write file sigmoid_unsmoothed_right.R
+* Copy-pasted everything from 'left' file, than changes every 'left' ro 'right'
