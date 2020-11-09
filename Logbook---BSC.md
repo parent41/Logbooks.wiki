@@ -256,3 +256,6 @@ Run resample on ADB dataset
 ```
 ./methods/resample
 ```
+
+### Try whole run for the same ADB dataset
+POSSIBLE PROBLEM : Check if 18_75 surfaces are really 18_75
