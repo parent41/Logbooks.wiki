@@ -231,3 +231,28 @@ qbatch -N BSC joblist
 ```
 * Worked!!
 
+## 09-11-2020
+### Smooth sigmoid curves for ADB
+Modify smooth_abide2_kki to make it standardized
+* See /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized/methods/smooth_sigmoid
+
+Run on ADB dataset
+```
+./methods/smooth_sigmoid
+module load CIVET/1.1.12 qbatch
+qbatch -N BSC_ADB_smooth ./methods/joblist_smoothed
+```
+
+### Resample to common mesh for ADB
+Modify resample_abide2_kki to make it standardized
+* See /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized/methods/resample
+
+Surf_maps from CIVET output needed (/transforms/surfreg)
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/ADB_HC_standardized/surf_map
+```
+
+Run resample on ADB dataset
+```
+./methods/resample
+```
