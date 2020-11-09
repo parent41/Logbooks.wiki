@@ -214,3 +214,20 @@ Rscript sigmoid_unsmoothed_left.R ADB0005
 
 Write file sigmoid_unsmoothed_right.R
 * Copy-pasted everything from 'left' file, than changes every 'left' ro 'right'
+
+Try to fit sigmoid with new t1s
+```
+./methods/run_sigmoid_unsmoothed
+cd ./methods
+module unload CIVET
+module load R/3.4.0
+module load rstudio
+module load R-extras/3.4.0
+module load minc-toolkit/1.9.16
+module load RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0
+module load mni.cortical.statistics
+module load qbatch
+qbatch -N BSC joblist
+```
+* Worked!!
+
