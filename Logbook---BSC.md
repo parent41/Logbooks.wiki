@@ -284,3 +284,39 @@ Copy_paste surf_maps
 ```
 scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/surf_map
 ```
+Rename t1s
+```
+rename -n 's/(.*).{4}(\.mnc)/$1$2/' *
+```
+Rename white_surfaces
+```
+rename -n 's/(.*).{6}(\.obj)/$1$2/' *
+rename -n s/white_surface\.// *
+rename -n s/left.obj$/WM_0_surface_left.obj/ *
+rename -n s/right.obj$/WM_0_surface_right.obj/ *
+```
+Rename mid_surfaces
+```
+rename -n 's/(.*).{6}(\.obj)/$1$2/' *
+rename -n s/mid_surface\.// *
+rename -n s/left.obj$/GM_50_surface_left.obj/ *
+rename -n s/right.obj$/GM_50_surface_right.obj/ *
+```
+Generate new gray matter surfaces
+* Fixed a bug in generate_gray_surfaces.sh, where it wouldn't use the right files for the 18_75 surfaces
+* TO DO: Redo BSC for the ADB with new generate_gray_surfaces.sh file
+
+Generate new white matter surfaces
+* No problems
+
+Sample surfaces
+* No problems
+
+Fit unsmoothed sigmoid curve
+* No problems
+
+Smooth curve
+* No problems
+
+Resample to a common mesh
+* No problems
