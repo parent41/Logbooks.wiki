@@ -320,3 +320,27 @@ Smooth curve
 
 Resample to a common mesh
 * No problems
+
+## 17-11-2020
+### Redo BSC on ADB dataset with new generate_gray_surfaces.sh
+Copy-paste t1s in scan, white_matter surfaces in WM_0_surfaces, mid_surfaces in GM_50_surfaces, surf maps in surf_maps
+* From ADB_HC_try_run to ADB_HC
+
+Generate gray surfaces
+* No problems
+
+Generate white surfaces
+* No problems
+
+Sample surfaces
+* No problems
+
+Fit unsmoothed sigmoid curves
+* No problems
+
+Smooth sigmoid curves
+* No problems
+
+Resample to a common mesh
+* No problems
+
