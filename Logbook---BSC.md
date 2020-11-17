@@ -259,3 +259,28 @@ Run resample on ADB dataset
 
 ### Try whole run for the same ADB dataset
 POSSIBLE PROBLEM : Check if 18_75 surfaces are really 18_75
+
+## 16-11-2020
+### Run the BSC on the high-risk/first episode psychosis (HRFEP) cohort
+Copy-paste t1s
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/final/*_tal.mnc /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/scans
+```
+* 2 outputs in CIVET/final: choice between *_t1_final.mnc and *_ti_tal.mnc
+* I took the _tal.mnc because these are the ones I took for the ADB
+
+Copy-paste white_surfaces
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/surfaces/*white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/surfaces/WM_0_surfaces
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/surfaces/*white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/surfaces/WM_0_surfaces
+
+```
+Copy-paste mid_surfaces
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/surfaces/*mid_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/surfaces/GM_50_surfaces
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/surfaces/*mid_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/surfaces/GM_50_surfaces
+```
+Copy_paste surf_maps
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/surf_map
+```
