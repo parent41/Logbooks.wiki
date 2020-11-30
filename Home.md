@@ -1,1 +1,4 @@
 Welcome to the oli wiki!
+
+[Logbook BSC](https://github.com/parent41/Logbooks/wiki/Logbook---BSC)
+[Logbook WMH](https://github.com/parent41/Logbooks/wiki/Logbook---WMH)
