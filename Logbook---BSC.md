@@ -344,3 +344,12 @@ Smooth sigmoid curves
 Resample to a common mesh
 * No problems
 
+## 01-12-2020
+### Correlations with mean curvature
+Create mean_curvature folder in /data/chamal/projects/paroli/BSC_validation/ADB_HC
+* add to setup_folders?
+Copy-paste ADB mean curvature files  from civet output, take the white files (from Emily's code)
+* white files appropriate??
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/*/thickness/*_native_mc_rsl_30mm_white* /data/chamal/projects/paroli/BSC_validation/ADB_HC/mean_curvature
+```
