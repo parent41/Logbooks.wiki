@@ -345,7 +345,7 @@ Resample to a common mesh
 * No problems
 
 ## 01-12-2020
-### Correlations with mean curvature
+### Correlations with mean curvature for ADB
 Create mean_curvature and analysis folders in /data/chamal/projects/paroli/BSC_validation/ADB_HC
 * add to setup_folders?
 Copy-paste ADB mean curvature files  from civet output, take the white files (from Emily's code)
@@ -355,5 +355,11 @@ scp /data/chamal/projects/paroli/CIVET_ADB/output/*/thickness/ADB*_native_mc_rsl
 ```
 Calculate mean curvature for ADB with R code /data/chamal/projects/paroli/BSC_validation/ADB_HC/BSC_and_GWC/analysis/curvature_correlation.R
 
-/data/chamal/projects/paroli/BSC_validation/ADB_HC/BSC_and_GWC/analysis/curvature_correlation
+Results (txt and png) in /data/chamal/projects/paroli/BSC_validation/ADB_HC/BSC_and_GWC/analysis/curvature_correlation
+
+## 20-12-2020
+### Descriptive statistics for ADB
+Vertex-wise mean and sd for BSC and contrast
+txt files in /data/chamal/projects/paroli/BSC_validation/ADB_HC/BSC_and_GWC/analysis/descriptive_stats
+* Dont know yet how to make pngs of files that are not stat files (no FDR thresholds)
 
