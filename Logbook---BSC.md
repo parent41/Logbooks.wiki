@@ -353,3 +353,7 @@ Copy-paste ADB mean curvature files  from civet output, take the white files (fr
 ```
 scp /data/chamal/projects/paroli/CIVET_ADB/output/*/thickness/ADB*_native_mc_rsl_30mm_white* /data/chamal/projects/paroli/BSC_validation/ADB_HC/mean_curvature
 ```
+Calculate mean curvature for ADB with R code /data/chamal/projects/paroli/BSC_validation/ADB_HC/BSC_and_GWC/analysis/curvature_correlation.R
+
+/data/chamal/projects/paroli/BSC_validation/ADB_HC/BSC_and_GWC/analysis/curvature_correlation
+
