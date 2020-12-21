@@ -363,3 +363,198 @@ Vertex-wise mean and sd for BSC and contrast
 txt files in /data/chamal/projects/paroli/BSC_validation/ADB_HC/BSC_and_GWC/analysis/descriptive_stats
 * Dont know yet how to make pngs of files that are not stat files (no FDR thresholds)
 
+## 21-12-2020
+### Curvature correlation and descriptive stats for LAM
+Copy-paste bsc and gwc files on local computer
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/HRFEP_controls/sigmoid_fit/resampled/* .
+```
+Copy-paste mean_curvature files from LAM cohort to my CIC folder
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/thickness/*_native_mc_rsl_20mm_white* /data/chamal/projects/paroli/BSC_validation/HRFEP_controls/mean_curvature
+```
+Copy-paste mean_curvature files from CIC to local computer
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/HRFEP_controls/mean_curvature/* .
+```
+NOT FINISHED
+
+### Create T1w/T2w images in ADB
+No need to upsample T1s according to Gabe
+
+Copy-paste raw t1s and t2s
+```
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*MPRAGEADNI* /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/T1w
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*T2w_space* /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/T2w
+```
+Rename t1s
+```
+rename -n 's/.{11}(.*)/$1/' *
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/_t1.mnc/' *
+```
+Error : 
+```
+ADB0060-11-MPRAGEADNI_iPAT2_2.mnc not renamed: ADB0060.mnc already exists
+ADB0112-19-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0112.mnc already exists
+ADB0114-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0114.mnc already exists
+ADB0204-20-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0204.mnc already exists
+ADB0208-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0208.mnc already exists
+ADB0256-7-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0256.mnc already exists
+ADB0264-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0264.mnc already exists
+ADB0331-20-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0331.mnc already exists
+ADB0350-22-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0350.mnc already exists
+ADB1002-22-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB1002.mnc already exists
+ADB1003-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB1003.mnc already exists
+```
+* Maybe these have two scans, check which one has best QC
+
+Rename t2s
+```
+rename -n 's/.{11}(.*)/$1/' *
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/_t2.mnc/' *
+```
+Error
+```
+ADB0060-10-T2w_space_2.mnc not renamed: ADB0060.mnc already exists
+ADB0075-12-T2w_space_1.mnc not renamed: ADB0075.mnc already exists
+ADB0114-12-T2w_space_1.mnc not renamed: ADB0114.mnc already exists
+ADB0133-23-T2w_space_1.mnc not renamed: ADB0133.mnc already exists
+ADB0147-12-T2w_space_1.mnc not renamed: ADB0147.mnc already exists
+ADB0147-21-T2w_space_1.mnc not renamed: ADB0147.mnc already exists
+ADB0148-12-T2w_space_1.mnc not renamed: ADB0148.mnc already exists
+ADB0178-4-T2w_space_1.mnc not renamed: ADB0178.mnc already exists
+ADB0194-19-T2w_space_1.mnc not renamed: ADB0194.mnc already exists
+ADB0204-21-T2w_space_1.mnc not renamed: ADB0204.mnc already exists
+ADB0208-12-T2w_space_1.mnc not renamed: ADB0208.mnc already exists
+ADB0212-12-T2w_space_1.mnc not renamed: ADB0212.mnc already exists
+ADB0215-12-T2w_space_1.mnc not renamed: ADB0215.mnc already exists
+ADB0238-12-T2w_space_1.mnc not renamed: ADB0238.mnc already exists
+ADB0256-6-T2w_space_1.mnc not renamed: ADB0256.mnc already exists
+ADB0264-12-T2w_space_1.mnc not renamed: ADB0264.mnc already exists
+ADB0271-12-T2w_space_1.mnc not renamed: ADB0271.mnc already exists
+ADB0281-12-T2w_space_1.mnc not renamed: ADB0281.mnc already exists
+ADB0342-12-T2w_space_1.mnc not renamed: ADB0342.mnc already exists
+```
+* Maybe these have two scans, check which one has best QC
+
+Try registering t2 to t1
+```
+bestlinreg_g -nmi -lsq6 ./T2w/ADB0002_t2.mnc ./T1w/ADB0002_t1.mnc transform.xfm
+```
+Transform joblist
+```
+for file in ./T2w_raw/*;
+do
+
+echo bestlinreg_g -nmi -lsq6 ./T2w_raw/$(basename $file _t2.mnc)_t2.mnc ./T1w_raw/$(basename $file _t2.mnc)_t1.mnc ./transforms/$(basename $file _t2.mnc)_transform.xfm
+
+done > ./joblist_transform
+```
+Try resample
+```
+mincresample -like ./T1w_raw/ADB0005_t1.mnc -sinc -short -unsigned -transform ./transforms/ADB0005_transform.xfm ./T2w_raw/ADB0005_t2.mnc ./resample/ADB0005_T2_lsq6.mnc
+```
+Resample joblist
+```
+for file in ./T2w_raw/*;
+do
+
+echo mincresample -like ./T1w_raw/$(basename $file _t2.mnc)_t1.mnc -sinc -short -unsigned -transform ./transforms/$(basename $file _t2.mnc)_transform.xfm ./T2w_raw/$(basename $file _t2.mnc)_t2.mnc ./resample/$(basename $file _t2.mnc)_T2_lsq6.mnc
+
+done > ./joblist_resample
+```
+Calculate t1w/t2w
+```
+#Create T1w/T2w images
+for file in ./T2w_raw/*;
+do
+
+echo minccalc -expression "(A[0]>0.05*$(mincstats -quiet -max ./T1w_raw/$(basename $file _t2.mnc)_t1.mnc) && A[1]>0.05*$(mincstats -quiet -max ./resample/$(basename $file _t2.mnc)_T2_lsq6.mnc))?A[0]/A[1]:0" ./T1w_raw/$(basename $file _t2.mnc)_t1.mnc ./resample/$(basename $file _t2.mnc)_T2_lsq6.mnc ./T1w-T2w_volume/$(basename $file _t2.mnc)_ratio.mnc
+
+done > ./joblist_t1t2_volume2
+```
+* Then had to manually add ""
+
+Done! (for ADB)
+
+### Sample t1w/t2w values on mid-surface, following tutorial https://github.com/CoBrALab/documentation/wiki/Surface-Sampling-Using-CIVET-surfaces
+Copy-paste CIVET input t1s
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/input/*_t1* /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/t1w_civet_input/
+```
+Align your T1 scan with ratio scan
+```
+for file in ./t1w_civet_input/*;
+do
+
+echo bestlinreg_g -nmi -lsq6 -close ./t1w_civet_input/$(basename $file _t1.mnc)_t1.mnc ./T1w-T2w_volume/$(basename $file _t1.mnc)_ratio.mnc ./transform_sampling/$(basename $file _t1.mnc)_transform_t1_to_ratio.xfm  
+
+done > ./joblist_transform_sampling
+```
+Copy-paste transforms from civet output
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/*/transforms/linear/*_t1_tal.xfm /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/civet_transforms
+```
+Get the inverse of the linear transform from CIVET
+```
+for file in ./civet_transforms/*;
+do
+
+echo xfminvert ./civet_transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./transform_inverse/$(basename $file _t1_tal.xfm)_t1_tal_invert.xfm
+
+done > ./joblist_transform_inverse
+```
+Combine the transforms you just created
+```
+for file in ./transform_inverse/*;
+do
+
+echo xfmconcat ./transform_inverse/$(basename $file _t1_tal_invert.xfm)_t1_tal_invert.xfm ./transform_sampling/$(basename $file _t1_tal_invert.xfm)_transform_t1_to_ratio.xfm ./transform_combined/$(basename $file _t1_tal_invert.xfm)_cobmined.xfm
+
+done > ./joblist_transform_combine
+```
+Copy-paste mid-surfaces
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/*/surfaces/*_mid_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/mid_surface/
+scp /data/chamal/projects/paroli/CIVET_ADB/output/*/surfaces/*_mid_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/mid_surface/
+```
+Apply your transforms to the CIVET mid surface
+```
+for file in ./transform_combined/*;
+do
+
+echo transform_objects ./mid_surface/$(basename $file _cobmined.xfm)_mid_surface_left_81920.obj ./transform_combined/$(basename $file _cobmined.xfm)_cobmined.xfm ./mid-surface_transformed/$(basename $file _cobmined.xfm)_transformed_left.obj 
+echo transform_objects ./mid_surface/$(basename $file _cobmined.xfm)_mid_surface_right_81920.obj ./transform_combined/$(basename $file _cobmined.xfm)_cobmined.xfm ./mid-surface_transformed/$(basename $file _cobmined.xfm)_transformed_right.obj 
+
+done > ./joblist_transform_mid-surface
+```
+Evaluate scan values on the mid surface
+```
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./mid-surface_transformed/$(basename $file _ratio.mnc)_transformed_left.obj ./results/unsmoothed/$(basename $file _ratio.mnc)_mid-thickness_unsmoothed_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./mid-surface_transformed/$(basename $file _ratio.mnc)_transformed_right.obj ./results/unsmoothed/$(basename $file _ratio.mnc)_mid-thickness_unsmoothed_right.txt
+done > ./joblist_mid-thickness_unsmoothed
+```
+Smooth values
+```
+for file in ./results/unsmoothed/*left*;
+do
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_left.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_right.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt
+done > ./joblist_mid-thickness_smoothed
+```
+Copy-paste surf_maps
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/surf_maps
+```
+Resample into RSL space
+```
+for file in ./results/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt ./surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_left_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_right.obj ./mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt ./surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_right_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_right.txt
+done > ./joblist_mid-thickness_resampled
+```
