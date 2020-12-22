@@ -684,7 +684,7 @@ scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/surfaces/*_mid_sur
 ```
 Copy-paste surf_maps
 ```
-scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/transforms/surfreg* /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/surf_maps
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/surf_maps
 ```
 Copy-paste raw qT1s
 ```
