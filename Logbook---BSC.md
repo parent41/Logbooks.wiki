@@ -639,3 +639,17 @@ echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled
 done > ./joblist_mid-thickness_rsl_inverse
 ```
 Done!
+
+### ADB Cortical thickness
+Copy-paste CT files
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/*/thickness/*_native_rms_rsl_tlaplace_30mm_left.txt /data/chamal/projects/paroli/BSC_validation/ADB_HC/cortical_thickness
+```
+
+### Descriptive stats of CT, R1 and t1w/t2w
+Copy-paste CT , R1 and ratio files on local comptuer
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HC/cortical_thickness/* .
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HC/R1/results/rsl_inverse/* .
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/results/resampled/* .
+```
