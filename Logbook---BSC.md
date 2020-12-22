@@ -653,3 +653,40 @@ rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/project
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HC/R1/results/rsl_inverse/* .
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/results/resampled/* .
 ```
+
+### LAM cortical thickness
+Copy-paste CT files
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/thickness/*_native_rms_rsl_tlaplace_20mm_left.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/cortical_thickness/results/20mm
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/thickness/*_native_rms_rsl_tlaplace_20mm_right.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/cortical_thickness/results/20mm
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/cortical_thickness/results/0mm
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/cortical_thickness/results/0mm
+```
+* ADB smoothed at 30mm instead of 20mm, would it be better to smooth 0mm files to 30 mm files for LAM?
+
+### LAM copy-paste files needed for ratio and R1 from lepage to chamal on CIC
+Copy-paste raw t1w and t2w
+```
+scp /data/lepage/LAM/data/raw/minc/7*/*/*mprage* /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/T1w_raw
+scp /data/lepage/LAM/data/raw/minc/7*/*/*T2w_space* /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/T2w_raw
+```
+Copy-paste CIVET input t1s
+* Didn't find them on lepage CIC
+
+Copy-paste transforms from civet output
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/transforms/linear/*_t1_tal.xfm /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/civet_transforms
+```
+Copy-paste mid-surfaces
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/surfaces/*_mid_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/surfaces/*_mid_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/
+```
+Copy-paste surf_maps
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/transforms/surfreg* /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/surf_maps
+```
+Copy-paste raw qT1s
+```
+scp /data/lepage/LAM/data/raw/minc/7*/*/*T1_Images* /data/chamal/projects/paroli/BSC_validation/LAM_controls/R1/qT1_raw
+```
