@@ -671,8 +671,9 @@ scp /data/lepage/LAM/data/raw/minc/7*/*/*mprage* /data/chamal/projects/paroli/BS
 scp /data/lepage/LAM/data/raw/minc/7*/*/*T2w_space* /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/T2w_raw
 ```
 Copy-paste CIVET input t1s
-* Didn't find them on lepage CIC
-
+```
+scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/native/*_t1.mnc /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/t1w_civet_input
+```
 Copy-paste transforms from civet output
 ```
 scp /data/lepage/LAM/data/processed/civet/2.1.0/output/LAM_7*/transforms/linear/*_t1_tal.xfm /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/civet_transforms
