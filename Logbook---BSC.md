@@ -774,6 +774,14 @@ echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.
 echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./mid-surface_transformed/$(basename $file _ratio.mnc)_transformed_right.obj ./results/unsmoothed/$(basename $file _ratio.mnc)_mid-thickness_unsmoothed_right.txt
 done > ./joblist_mid-thickness_unsmoothed
 ```
+Smooth values
+```
+for file in ./results/unsmoothed/*left*;
+do
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_left.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_right.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt
+done > ./joblist_mid-thickness_smoothed
+```
 ### Process R1 for LAM controls
 Rename raw qt1s
 ```
@@ -820,4 +828,12 @@ do
 echo volume_object_evaluate ./qT1_raw/$(basename $file _qt1_raw.mnc)_qt1_raw.mnc ./mid-surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_left.obj ./results/unsmoothed/$(basename $file _qt1_raw.mnc)_mid-thickness_unsmoothed_left.txt 
 echo volume_object_evaluate ./qT1_raw/$(basename $file _qt1_raw.mnc)_qt1_raw.mnc ./mid-surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_right.obj ./results/unsmoothed/$(basename $file _qt1_raw.mnc)_mid-thickness_unsmoothed_right.txt
 done > ./joblist_mid-thickness_unsmoothed
+```
+Smooth values
+```
+for file in ./results/unsmoothed/*left*;
+do
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_left.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_right.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt
+done > ./joblist_mid-thickness_smoothed
 ```
