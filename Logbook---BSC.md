@@ -691,3 +691,133 @@ Copy-paste raw qT1s
 ```
 scp /data/lepage/LAM/data/raw/minc/7*/*/*T1_Images* /data/chamal/projects/paroli/BSC_validation/LAM_controls/R1/qT1_raw
 ```
+## 30-12-2020
+### Process t1w-t2w ratio for LAM controls
+Remove raw T1s and T2s before scanner change without _ND_ in name of file
+```
+rm *_mprage_wip900_6.mnc
+rm *_mprage_wip900_4.mnc
+rm *_T2w_space_13.mnc
+rm *_T2w_space_4.mnc
+rm *_T2w_space_6.mnc
+```
+Rename raw T1s
+```
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/t1_raw.mnc/' *
+```
+Rename raw T2s
+```
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/t2_raw.mnc/' *
+```
+Errors
+```
+7044_4_mprage_9.mnc not renamed: 7044_4_.mnc already exists
+7052_4_mprage_9.mnc not renamed: 7052_4_.mnc already exists
+```
+Register T2w to T1 using rigid body transformation : transformation
+```
+for file in ./T2w_raw/*;
+do
+echo bestlinreg_g -nmi -lsq6 ./T2w_raw/$(basename $file _t2_raw.mnc)_t2_raw.mnc ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc ./transforms/$(basename $file _t2_raw.mnc)_transform.xfm
+done > ./joblist_transform
+```
+Register T2w to T1 using rigid body transformation : resample
+```
+for file in ./T2w_raw/*;
+do
+echo mincresample -like ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc -sinc -short -unsigned -transform ./transforms/$(basename $file _t2_raw.mnc)_transform.xfm ./T2w_raw/$(basename $file _t2_raw.mnc)_t2_raw.mnc ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc
+done > ./joblist_resample
+```
+Create T1w/T2w images
+```
+for file in ./T2w_raw/*;
+do
+echo minccalc -expression "(A[0]>0.05*$(mincstats -quiet -max ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc) && A[1]>0.05*$(mincstats -quiet -max ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc))?A[0]/A[1]:0" ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc ./T1w-T2w_volume/$(basename $file _t2_raw.mnc)_ratio.mnc
+done > ./joblist_t1t2_volume
+```
+Align your T1 scan with ratio scan
+```
+for file in ./t1w_civet_input/*;
+do
+echo bestlinreg_g -nmi -lsq6 -close ./t1w_civet_input/$(basename $file _t1.mnc)_t1.mnc ./T1w-T2w_volume/$(basename $file _t1.mnc)_ratio.mnc ./transform_sampling/$(basename $file _t1.mnc)_transform_t1_to_ratio.xfm  
+done > ./joblist_transform_sampling
+```
+Get the inverse of the linear transform from CIVET
+```
+for file in ./civet_transforms/*;
+do
+echo xfminvert ./civet_transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./transform_inverse/$(basename $file _t1_tal.xfm)_t1_tal_invert.xfm
+done > ./joblist_transform_inverse
+```
+Combine transforms
+```
+for file in ./transform_inverse/*;
+do
+echo xfmconcat ./transform_inverse/$(basename $file _t1_tal_invert.xfm)_t1_tal_invert.xfm ./transform_sampling/$(basename $file _t1_tal_invert.xfm)_transform_t1_to_ratio.xfm ./transform_combined/$(basename $file _t1_tal_invert.xfm)_combined.xfm
+done > ./joblist_transform_combine
+```
+Apply transforms to mid_surface
+```
+for file in ./transform_combined/*;
+do
+echo transform_objects ./mid_surface/$(basename $file _combined.xfm)_mid_surface_left_81920.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./mid-surface_transformed/$(basename $file _combined.xfm)_transformed_left.obj 
+echo transform_objects ./mid_surface/$(basename $file _combined.xfm)_mid_surface_right_81920.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./mid-surface_transformed/$(basename $file _combined.xfm)_transformed_right.obj 
+done > ./joblist_transform_mid-surface
+```
+Evaluate scan values on the mid surface - unsmoothed
+```
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./mid-surface_transformed/$(basename $file _ratio.mnc)_transformed_left.obj ./results/unsmoothed/$(basename $file _ratio.mnc)_mid-thickness_unsmoothed_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./mid-surface_transformed/$(basename $file _ratio.mnc)_transformed_right.obj ./results/unsmoothed/$(basename $file _ratio.mnc)_mid-thickness_unsmoothed_right.txt
+done > ./joblist_mid-thickness_unsmoothed
+```
+### Process R1 for LAM controls
+Rename raw qt1s
+```
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename 's/\.mnc$/qt1_raw.mnc/' *
+```
+Errors
+```
+7052_4_mp2rage_T1_Images_35.mnc not renamed: 7052_4_.mnc already exists
+```
+Align your T1w scan with qT1 scan
+```
+for file in ./qT1_raw/*;
+do
+echo bestlinreg_g -nmi -lsq6 -close /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/t1w_civet_input/$(basename $file _qt1_raw.mnc)_t1.mnc ./qT1_raw/$(basename $file _qt1_raw.mnc)_qt1_raw.mnc ./transform_align/$(basename $file _qt1_raw.mnc)_transform_align.xfm  
+done > ./joblist_transform_align
+```
+Get the inverse of the linear transform from CIVET
+```
+for file in /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/civet_transforms/*;
+do
+echo xfminvert /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/civet_transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./transform_inverse/$(basename $file _t1_tal.xfm)_transform_inverse.xfm
+done > ./joblist_transform_inverse
+```
+Combine transforms
+```
+for file in ./transform_align/*;
+do
+echo xfmconcat ./transform_inverse/$(basename $file _transform_align.xfm)_transform_inverse.xfm ./transform_align/$(basename $file _transform_align.xfm)_transform_align.xfm ./transform_combined/$(basename $file _transform_align.xfm)_combined.xfm
+done > ./joblist_transform_combine
+```
+Apply transforms to mid_surface
+```
+for file in ./transform_combined/*;
+do
+echo transform_objects /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/$(basename $file _combined.xfm)_mid_surface_left_81920.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./mid-surface_transformed/$(basename $file _combined.xfm)_transformed_left.obj 
+echo transform_objects /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/$(basename $file _combined.xfm)_mid_surface_right_81920.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./mid-surface_transformed/$(basename $file _combined.xfm)_transformed_right.obj 
+done > ./joblist_transform_mid-surface
+```
+Evaluate scan values on the mid surface - unsmoothed
+```
+for file in ./qT1_raw/*;
+do
+echo volume_object_evaluate ./qT1_raw/$(basename $file _qt1_raw.mnc)_qt1_raw.mnc ./mid-surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_left.obj ./results/unsmoothed/$(basename $file _qt1_raw.mnc)_mid-thickness_unsmoothed_left.txt 
+echo volume_object_evaluate ./qT1_raw/$(basename $file _qt1_raw.mnc)_qt1_raw.mnc ./mid-surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_right.obj ./results/unsmoothed/$(basename $file _qt1_raw.mnc)_mid-thickness_unsmoothed_right.txt
+done > ./joblist_mid-thickness_unsmoothed
+```
