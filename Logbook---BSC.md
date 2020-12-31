@@ -782,6 +782,16 @@ echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-th
 echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_right.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt
 done > ./joblist_mid-thickness_smoothed
 ```
+Resample into RSL space
+```
+for file in ./results/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt ./surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_left_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt ./surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_right_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_right.txt
+done > ./joblist_mid-thickness_resampled
+```
+Done!
+
 ### Process R1 for LAM controls
 Rename raw qt1s
 ```
@@ -837,3 +847,20 @@ echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-th
 echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_right.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt
 done > ./joblist_mid-thickness_smoothed
 ```
+Resample into RSL space
+```
+for file in ./results/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_left_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_right_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_right.txt
+done > ./joblist_mid-thickness_resampled
+```
+Compute inverse of resampled values
+```
+for file in ./results/resampled/*left*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_left.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_left.txt
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_right.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_right.txt
+done > ./joblist_mid-thickness_rsl_inverse
+```
+Done!
