@@ -718,6 +718,8 @@ Errors
 ```
 Register T2w to T1 using rigid body transformation : transformation
 ```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17 
+
 for file in ./T2w_raw/*;
 do
 echo bestlinreg_g -nmi -lsq6 ./T2w_raw/$(basename $file _t2_raw.mnc)_t2_raw.mnc ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc ./transforms/$(basename $file _t2_raw.mnc)_transform.xfm
@@ -776,6 +778,9 @@ done > ./joblist_mid-thickness_unsmoothed
 ```
 Smooth values
 ```
+module unload anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17
+module load anaconda/2.3 CIVET/1.1.12
+
 for file in ./results/unsmoothed/*left*;
 do
 echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_left.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt
@@ -804,6 +809,8 @@ Errors
 ```
 Align your T1w scan with qT1 scan
 ```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17 
+
 for file in ./qT1_raw/*;
 do
 echo bestlinreg_g -nmi -lsq6 -close /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/t1w_civet_input/$(basename $file _qt1_raw.mnc)_t1.mnc ./qT1_raw/$(basename $file _qt1_raw.mnc)_qt1_raw.mnc ./transform_align/$(basename $file _qt1_raw.mnc)_transform_align.xfm  
@@ -841,6 +848,9 @@ done > ./joblist_mid-thickness_unsmoothed
 ```
 Smooth values
 ```
+module unload anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17
+module load anaconda/2.3 CIVET/1.1.12
+
 for file in ./results/unsmoothed/*left*;
 do
 echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_left.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt
@@ -869,14 +879,26 @@ Done!
 ### ADB : redo smooth and resample steps for ratio, with right modules and surf_reg_left for both hemispheres
 Smooth values
 ```
-module load module load anaconda/2.3 CIVET/1.1.12 
+module load anaconda/2.3 CIVET/1.1.12 
 
+for file in ./results/unsmoothed/*left*;
+do
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_left.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt
+echo depth_potential -smooth 28.28 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_right.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt
+done > ./joblist_mid-thickness_smoothed
 ```
-
+Resample into RSL space
+```
+for file in ./results/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt ./surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_left_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt ./surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_right_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_right.txt
+done > ./joblist_mid-thickness_resampled
+```
 ### ADB : redo smooth and resample steps for R1, with right modules and surf_reg_left for both hemispheres
 Smooth values
 ```
-module load module load anaconda/2.3 CIVET/1.1.12 
+module load anaconda/2.3 CIVET/1.1.12 
 
 for file in ./results/unsmoothed/*left*;
 do
@@ -891,4 +913,12 @@ do
 echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_left_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_left.txt
 echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1w-t2w_ratio/surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_right_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_right.txt
 done > ./joblist_mid-thickness_resampled
+```
+Compute inverse of resampled values
+```
+for file in ./results/resampled/*left*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_left.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_left.txt
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_right.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_right.txt
+done > ./joblist_mid-thickness_rsl_inverse
 ```
