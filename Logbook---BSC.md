@@ -922,3 +922,41 @@ echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled
 echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_right.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_right.txt
 done > ./joblist_mid-thickness_rsl_inverse
 ```
+## 01-01-2020
+### Redo BSC and GWC processing for ADB because a lot of subjects failed the first time
+Copy-paste T1s from CIVET output
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/final/*_t1_tal.mnc /data/chamal/projects/paroli/BSC_validation/ADB_all/scans/
+```
+Rename t1s
+```
+rename -n 's/(.*).{4}(\.mnc)/$1$2/' *
+```
+populate surfaces/WM_0_surfaces with white_surfaces from CIVET output
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/surfaces/WM_0_surfaces
+scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/surfaces/WM_0_surfaces
+```
+rename white_surfaces so they fit the format ID_WM_0_surface_left.obj (same for right)
+```
+rename -n 's/(.*).{6}(\.obj)/$1$2/' *
+rename -n s/white_surface\.// *
+rename -n s/left.obj$/WM_0_surface_left.obj/ *
+rename -n s/right.obj$/WM_0_surface_right.obj/ *
+```
+populate surfaces/GM_50_surfaces with mid_surfaces from CIVET output
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/surfaces/*_mid_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/surfaces/GM_50_surfaces
+scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/surfaces/*_mid_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/surfaces/GM_50_surfaces
+```
+rename mid_surfaces so they fit the format ID_GM_50_surface_left.obj (same for right)
+```
+rename -n 's/(.*).{6}(\.obj)/$1$2/' *
+rename -n s/mid_surface\.// *
+rename -n s/left.obj$/GM_50_surface_left.obj/ *
+rename -n s/right.obj$/GM_50_surface_right.obj/ *
+```
+populate /surf_maps with /transforms/surfreg from CIVET output
+```
+scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/ADB_all/surf_map
+```
