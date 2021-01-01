@@ -960,3 +960,12 @@ populate /surf_maps with /transforms/surfreg from CIVET output
 ```
 scp /data/chamal/projects/paroli/CIVET_ADB/output/ADB*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/ADB_all/surf_map
 ```
+Convert files in methods with dos2unix, because getting this error : /bin/bash^M: bad interpreter
+```
+cd methods
+dos2unix *
+```
+Load modules
+```
+module load minc-toolkit/1.9.16 R/3.4.0 R-extras/3.4.0 RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0 mni.cortical.statistics/0.9.4 qbatch/2.2
+```
