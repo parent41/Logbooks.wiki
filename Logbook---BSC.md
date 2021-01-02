@@ -969,3 +969,4 @@ Load modules
 ```
 module load minc-toolkit/1.9.16 R/3.4.0 R-extras/3.4.0 RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0 mni.cortical.statistics/0.9.4 qbatch/2.2
 ```
+Process BSC and GWC
