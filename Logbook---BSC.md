@@ -970,3 +970,13 @@ Load modules
 module load minc-toolkit/1.9.16 R/3.4.0 R-extras/3.4.0 RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0 mni.cortical.statistics/0.9.4 qbatch/2.2
 ```
 Process BSC and GWC
+
+## 07-01-2020
+### Rerun CIVET for ADB to get CT files smoothed at 20mm instead of 30mm
+CIVET joblist
+```
+for file in input/*t1.mnc; do
+echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
+  -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
+done > joblist
+```
