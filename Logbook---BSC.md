@@ -1014,6 +1014,45 @@ rename -n s/left.obj$/GM_50_surface_left.obj/ *
 rename -n s/right.obj$/GM_50_surface_right.obj/ *
 ```
 Process BSC
+```
+module load minc-toolkit/1.9.16 R/3.4.0 R-extras/3.4.0 RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0 mni.cortical.statistics/0.9.4 qbatch/2.2
+
+# Generate new gray matter surfaces
+./methods/generate_gray_surfaces.sh 0 50 25
+qbatch joblist_GM_25
+./methods/generate_gray_surfaces.sh 0 25 12_5
+qbatch joblist_GM_12_5
+./methods/generate_gray_surfaces.sh 0 12_5 6_25
+qbatch joblist_GM_6_25
+./methods/generate_gray_surfaces.sh 12_5 25 18_75
+qbatch joblist_GM_18_75
+
+# Generate new white matter surfaces
+./methods/generate_white_surfaces.sh
+qbatch joblist_WM
+
+# Sample surfaces
+module unload minc-toolkit/1.9.16
+module load CIVET/1.1.12
+
+./methods/sample_surfaces.sh GM_50
+./methods/sample_surfaces.sh GM_25
+./methods/sample_surfaces.sh GM_18_75
+./methods/sample_surfaces.sh GM_12_5
+./methods/sample_surfaces.sh GM_6_25
+./methods/sample_surfaces.sh WM_0
+./methods/sample_surfaces.sh WM_6_25
+./methods/sample_surfaces.sh WM_12_5
+./methods/sample_surfaces.sh WM_18_75
+./methods/sample_surfaces.sh WM_25
+qbatch -N BSC_sample ./methods/joblist_sample
+
+# Fit unsmoothed sigmoid curve
+./methods/run_sigmoid_unsmoothed.sh
+cd ./methods
+qbatch -N BSC_unsmoothed joblist_unsmoothed
+cd ..
+```
 
 ### HA : cortical thickness
 Copy-paste files
