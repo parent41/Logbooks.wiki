@@ -1048,6 +1048,9 @@ module load CIVET/1.1.12
 qbatch -N BSC_sample ./methods/joblist_sample
 
 # Fit unsmoothed sigmoid curve
+module unload CIVET/1.1.12
+module load minc-toolkit/1.9.16
+
 ./methods/run_sigmoid_unsmoothed.sh
 cd ./methods
 qbatch -N BSC_unsmoothed joblist_unsmoothed
