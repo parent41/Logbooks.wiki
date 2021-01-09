@@ -83,12 +83,27 @@ module load minc-toolkit/1.9.16
 cd ./methods
 qbatch -N BSC_unsmoothed joblist_unsmoothed
 cd ..
+
+# Smooth curves
+module unload minc-toolkit/1.9.16
+module load CIVET/1.1.12
+
+./methods/smooth_sigmoid.sh
+qbatch -N BSC_smoothed ./methods/joblist_smoothed
+
+# Resample
+./methods/resample.sh
+qbatch joblist_resample
 ```
 
 ### HA : cortical thickness
 Copy-paste files
 ```
 scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*native_rms_tlaplace_20mm* /data/chamal/projects/paroli/BSC_validation/HA/cortical_thickness/20mm/
+```
+Copy-paste on local computer
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/HA/cortical_thickness/20mm/* .
 ```
 
 ### HA : process t1/t2 ratio
@@ -101,4 +116,49 @@ scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/transforms/surfreg/* /data/c
 scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/native/*_t1.mnc /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/t1w_civet_input
 scp /data/chamal/projects/aurelie/HA_data/raw_data/T1/*.mnc /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/T1w_raw
 scp /data/chamal/projects/aurelie/HA_data/raw_data/T2/*.mnc /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/T2w_raw
+```
+Rename raw T1s
+```
+rename -n 's/.{11}(.*)/$1/' *
+rename -n s/-10-MPRAGEADNI_iPAT2_\.// *
+rename -n s/-t1_\.// *
+rename -n 's/\.mnc$/t1_raw.mnc/' *
+```
+Rename raw T2s
+```
+rename -n 's/.{11}(.*)/$1/' *
+rename -n s/-t2_av\.// *
+rename -n s/-9-T2w_space_\.// *
+rename -n 's/\.mnc$/t2_raw.mnc/' *
+```
+Errors
+```
+HA0226_2.mnc
+```
+Process t1w/t2w mid-thickness values
+```
+module list
+Currently Loaded Modulefiles:
+  1) quarantine                                  4) mni.cortical.statistics/0.9.4               7) minc-toolkit/1.9.16
+  2) R-extras/3.4.0                              5) qbatch/2.2
+  3) RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0   6) R/3.4.0
+
+#Register T2w to T1 using rigid body transformation : transformation
+for file in ./T2w_raw/*;
+do
+echo bestlinreg_g -nmi -lsq6 ./T2w_raw/$(basename $file _t2_raw.mnc)_t2_raw.mnc ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc ./transforms/$(basename $file _t2_raw.mnc)_transform.xfm
+done > ./joblist_transform
+
+#Register T2w to T1 using rigid body transformation : resample
+
+for file in ./T2w_raw/*;
+do
+echo mincresample -like ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc -sinc -short -unsigned -transform ./transforms/$(basename $file _t2_raw.mnc)_transform.xfm ./T2w_raw/$(basename $file _t2_raw.mnc)_t2_raw.mnc ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc
+done > ./joblist_resample
+
+#Create T1w/T2w images
+for file in ./T2w_raw/*;
+do
+echo minccalc -expression "(A[0]>0.05*$(mincstats -quiet -max ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc) && A[1]>0.05*$(mincstats -quiet -max ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc))?A[0]/A[1]:0" ./T1w_raw/$(basename $file _t2_raw.mnc)_t1_raw.mnc ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc ./T1w-T2w_volume/$(basename $file _t2_raw.mnc)_ratio.mnc
+done > ./joblist_t1t2_volume
 ```
