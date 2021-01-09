@@ -980,3 +980,56 @@ echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-c
   -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
 done > joblist
 ```
+## 09-01-2020
+### HA : process BSC
+Copy-paste directory structure
+```
+rsync -a -f"+ */" -f"- *" ./ADB_all/ ./HA/
+```
+Copy-paste files needed
+```
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/final/*tal* /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/scans/
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*white_surface_left* /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/surfaces/WM_0_surfaces/
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*white_surface_right* /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/surfaces/WM_0_surfaces/
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*mid_surface_left* /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/surfaces/GM_50_surfaces/
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*mid_surface_right* /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/surfaces/GM_50_surfaces/
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/surf_map/
+```
+Rename t1s
+```
+rename -n 's/(.*).{4}(\.mnc)/$1$2/' *
+```
+Rename white_surfaces
+```
+rename -n 's/(.*).{6}(\.obj)/$1$2/' *
+rename -n s/white_surface\.// *
+rename -n s/left.obj$/WM_0_surface_left.obj/ *
+rename -n s/right.obj$/WM_0_surface_right.obj/ *
+```
+Rename mid_surfaces
+```
+rename -n 's/(.*).{6}(\.obj)/$1$2/' *
+rename -n s/mid_surface\.// *
+rename -n s/left.obj$/GM_50_surface_left.obj/ *
+rename -n s/right.obj$/GM_50_surface_right.obj/ *
+```
+Process BSC
+
+### HA : cortical thickness
+Copy-paste files
+```
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*native_rms_tlaplace_20mm* /data/chamal/projects/paroli/BSC_validation/HA/cortical_thickness/20mm/
+```
+
+### HA : process t1/t2 ratio
+Copy-paste files needed
+```
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/transforms/linear/*_t1_tal.xfm /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/civet_transforms
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*mid_surface_left* /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/mid_surface
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*mid_surface_right* /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/mid_surface
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/surf_maps
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/native/*_t1.mnc /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/t1w_civet_input
+scp /data/chamal/projects/aurelie/HA_data/raw_data/T1/*.mnc /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/T1w_raw
+scp /data/chamal/projects/aurelie/HA_data/raw_data/T2/*.mnc /data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/T2w_raw
+```
+
