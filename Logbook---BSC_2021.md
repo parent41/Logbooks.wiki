@@ -211,3 +211,7 @@ echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/sur
 echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt ./surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_right_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_right.txt
 done > ./joblist_mid-thickness_resampled
 ```
+Copy-paste resuls on local computer
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/results/resampled/* .
+```
