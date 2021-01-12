@@ -215,3 +215,12 @@ Copy-paste resuls on local computer
 ```
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/HA/t1w-t2w_ratio/results/resampled/* .
 ```
+
+## 12-01-2021
+### Make HA_master excel file
+Subjects with scans but without demographic info (removed from master excel file for now)
+```
+HA0038
+HA0056
+HA0065
+```
