@@ -150,3 +150,11 @@ def get_addressess(TestList):
         maskf = ''
         Mask_Files_Test = ''
 ```
+## 19-01-2021
+### Copy-paste files for Mahsa
+Copy-pastes
+```
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*FLAIR* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/FLAIR
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*T2w_space* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/T2
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*MPRAGEADNI* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/T1
+```
