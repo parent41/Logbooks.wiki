@@ -178,3 +178,7 @@ scp /data/chamal/projects/marie-lise/prevent-ad/raw_data/MINC/FLAIR/all/* /data/
 scp /data/chamal/projects/aurelie/Prevent_AD/rawdata/T2/* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/prevent_ad/T2
 scp /data/chamal/projects/aurelie/Prevent_AD/rawdata/T1/* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/prevent_ad/T1
 ```
+Rename T1s
+```
+rename -n 's/.{18}(.*)/$1/' *
+```
