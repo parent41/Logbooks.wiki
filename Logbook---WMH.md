@@ -151,7 +151,7 @@ def get_addressess(TestList):
         Mask_Files_Test = ''
 ```
 ## 19-01-2021
-### Copy-paste files for Mahsa
+### Copy-paste ADB files for Mahsa
 Copy-pastes
 ```
 scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*FLAIR* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/FLAIR
@@ -171,4 +171,10 @@ ADB0050-19-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_2.mnc not renamed: ADB0050.m
 ADB0060-12-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_2.mnc not renamed: ADB0060.mnc already exists
 file named 2018_05_FLAIR.mnc ???
 ```
-
+### Copy-paste prevent-ad files for Mahsa
+Copy-pastes
+```
+scp /data/chamal/projects/marie-lise/prevent-ad/raw_data/MINC/FLAIR/all/* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/prevent_ad/FLAIR
+scp /data/chamal/projects/aurelie/Prevent_AD/rawdata/T2/* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/prevent_ad/T2
+scp /data/chamal/projects/aurelie/Prevent_AD/rawdata/T1/* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/prevent_ad/T1
+```
