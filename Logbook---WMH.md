@@ -158,3 +158,17 @@ scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*FLAIR* /data/cha
 scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*T2w_space* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/T2
 scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*MPRAGEADNI* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/T1
 ```
+Rename FLAIR
+```
+rename -n 's/.{11}(.*)/$1/' *
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/_FLAIR.mnc/' *
+```
+Errors
+```
+2018_05_18-ADB0256-19-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_1.mnc not renamed: ADB0256-19-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_1.mnc already exists
+ADB0050-19-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_2.mnc not renamed: ADB0050.mnc already exists
+ADB0060-12-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_2.mnc not renamed: ADB0060.mnc already exists
+file named 2018_05_FLAIR.mnc ???
+```
+
