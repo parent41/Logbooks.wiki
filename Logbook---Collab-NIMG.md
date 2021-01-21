@@ -80,3 +80,8 @@ echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/sur
 echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_WM_surface_stereo/$(basename $file _partialgm_25_GM_surface_smooth_left.txt)_WM_stereo_right.obj ./results/partialwm_25_WM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_smooth_left.txt)_partialwm_25_WM_surface_smooth_right.txt ./surf_maps/$(basename $file _partialgm_25_GM_surface_smooth_left.txt)_right_surfmap.sm ./results/partialwm_25_WM_surface_resampled/$(basename $file _partialgm_25_GM_surface_smooth_left.txt)_partialwm_25_WM_surface_rsl_left.txt
 done > ./joblist_resample
 ```
+Copy-paste results on local computer for descriptive stats
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/collab_NIMG/denoised/results/partialgm_25_GM_surface_resampled/* .
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/collab_NIMG/denoised/results/partialwm_25_WM_surface_resampled/* .
+```
