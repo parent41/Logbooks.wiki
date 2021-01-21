@@ -18,19 +18,65 @@ rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/project
 rsync -avz -e 'ssh -p 8764' ./processing/*  paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/collab_NIMG/denoised/processing
 scp ./Civet211_denoised/*/transforms/linear/*tal.xfm ./processing/transforms
 ```
-For real this time
+## 21-01-2021
+### For real this time
+Copy-pastes
 ```
 scp /data/chamal/projects/emilyO/Tissue_contrast/collab/denoised/new_surfaces/25_GM_surfaces/* /data/chamal/projects/paroli/collab_NIMG/denoised/25_GM_surfaces_transformed
 scp /data/chamal/projects/emilyO/Tissue_contrast/collab/denoised/new_surfaces/25_WM_surfaces/* /data/chamal/projects/paroli/collab_NIMG/denoised/25_WM_surfaces_transformed
 scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/transforms/linear/*_t1_tal.xfm /data/chamal/projects/paroli/collab_NIMG/denoised/transforms
 scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/classify/*_exactgm.mnc /data/chamal/projects/paroli/collab_NIMG/denoised/GM_partial_volumes
 scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/classify/*_exactwm.mnc /data/chamal/projects/paroli/collab_NIMG/denoised/WM_partial_volumes
+scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/transforms/surfreg/*_surfmap.sm /data/chamal/projects/paroli/collab_NIMG/denoised/surf_maps
 ```
-Sample partial volumes on 25_WM_surface
+Test
 ```
+transform_objects ./25_GM_surfaces_transformed/1001_V1_anlm0.5r_25_surface_transformed_left.obj ./transforms/1001_V1_anlm0.5r_t1_tal.xfm ./25_GM_surface_stereo/1001_V1_anlm0.5r_25_surface_stereo_left.obj 
+transform_objects ./25_GM_surfaces_transformed/1001_V1_anlm0.5r_25_surface_transformed_right.obj ./transforms/1001_V1_anlm0.5r_t1_tal.xfm ./25_GM_surface_stereo/1001_V1_anlm0.5r_25_surface_stereo_right.obj 
+transform_objects ./25_WM_surfaces_transformed/1001_V1_anlm0.5r_25_surface_transformed_left_WM.obj ./transforms/1001_V1_anlm0.5r_t1_tal.xfm ./25_WM_surface_stereo/1001_V1_anlm0.5r_25_surface_stereo_left_WM.obj
+transform_objects ./25_WM_surfaces_transformed/1001_V1_anlm0.5r_25_surface_transformed_right_WM.obj ./transforms/1001_V1_anlm0.5r_t1_tal.xfm ./25_WM_surface_stereo/1001_V1_anlm0.5r_25_surface_stereo_right_WM.obj
+```
+* Seems to work well!
 
+Transform back surfaces used to compute GWC to MNI space
 ```
-Sample partial volumes on 25_GM_surfaces
-```
+module load minc-toolkit/1.9.17
 
+for file in ./transforms/*;
+do
+echo transform_objects ./25_GM_surfaces_transformed/$(basename $file _t1_tal.xfm)_25_surface_transformed_left.obj ./transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./25_GM_surface_stereo/$(basename $file _t1_tal.xfm)_GM_stereo_left.obj 
+echo transform_objects ./25_GM_surfaces_transformed/$(basename $file _t1_tal.xfm)_25_surface_transformed_right.obj ./transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./25_GM_surface_stereo/$(basename $file _t1_tal.xfm)_GM_stereo_right.obj 
+echo transform_objects ./25_WM_surfaces_transformed/$(basename $file _t1_tal.xfm)_25_surface_transformed_left_WM.obj ./transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./25_WM_surface_stereo/$(basename $file _t1_tal.xfm)_WM_stereo_left.obj 
+echo transform_objects ./25_WM_surfaces_transformed/$(basename $file _t1_tal.xfm)_25_surface_transformed_right_WM.obj ./transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./25_WM_surface_stereo/$(basename $file _t1_tal.xfm)_WM_stereo_right.obj 
+done > ./joblist_transform
+```
+Sample partial wm volumes on 25_WM_surfaces and partial gm volumes on 25_GM_surfaces
+```
+for file in ./GM_partial_volumes/*;
+do
+echo volume_object_evaluate ./GM_partial_volumes/$(basename $file _pve_exactgm.mnc)_pve_exactgm.mnc ./25_GM_surface_stereo/$(basename $file _pve_exactgm.mnc)_GM_stereo_left.obj  ./results/partialgm_25_GM_surface/$(basename $file _pve_exactgm.mnc)_partialgm_25_GM_surface_left.txt 
+echo volume_object_evaluate ./GM_partial_volumes/$(basename $file _pve_exactgm.mnc)_pve_exactgm.mnc ./25_GM_surface_stereo/$(basename $file _pve_exactgm.mnc)_GM_stereo_right.obj  ./results/partialgm_25_GM_surface/$(basename $file _pve_exactgm.mnc)_partialgm_25_GM_surface_right.txt
+echo volume_object_evaluate ./WM_partial_volumes/$(basename $file _pve_exactgm.mnc)_pve_exactwm.mnc ./25_WM_surface_stereo/$(basename $file _pve_exactgm.mnc)_WM_stereo_left.obj  ./results/partialwm_25_WM_surface/$(basename $file _pve_exactgm.mnc)_partialwm_25_WM_surface_left.txt 
+echo volume_object_evaluate ./WM_partial_volumes/$(basename $file _pve_exactgm.mnc)_pve_exactwm.mnc ./25_WM_surface_stereo/$(basename $file _pve_exactgm.mnc)_WM_stereo_right.obj  ./results/partialwm_25_WM_surface/$(basename $file _pve_exactgm.mnc)_partialwm_25_WM_surface_right.txt
+done > ./joblist_sample
+```
+Smooth
+```
+for file in ./results/partialgm_25_GM_surface/*left*;
+do
+echo depth_potential -smooth 28.28 ./results/partialgm_25_GM_surface/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_left.txt  ./25_GM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_GM_stereo_left.obj  ./results/partialgm_25_GM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_smooth_left.txt
+echo depth_potential -smooth 28.28 ./results/partialgm_25_GM_surface/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_right.txt ./25_GM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_GM_stereo_right.obj  ./results/partialgm_25_GM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_smooth_right.txt
+echo depth_potential -smooth 28.28 ./results/partialwm_25_WM_surface/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_left.txt  ./25_WM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_WM_stereo_left.obj  ./results/partialwm_25_WM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_smooth_left.txt
+echo depth_potential -smooth 28.28 ./results/partialwm_25_WM_surface/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_right.txt ./25_WM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_WM_stereo_right.obj  ./results/partialwm_25_WM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_smooth_right.txt
+done > ./joblist_smooth
+```
+Resample
+```
+for file in ./results/partialgm_25_GM_surface_smoothed/*left*; 
+do
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_GM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_GM_stereo_left.obj ./results/partialgm_25_GM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_smooth_left.txt ./surf_maps/$(basename $file _partialgm_25_GM_surface_left.txt )_left_surfmap.sm ./results/partialgm_25_GM_surface_resampled/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_GM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_GM_stereo_right.obj ./results/partialgm_25_GM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_smooth_right.txt ./surf_maps/$(basename $file _partialgm_25_GM_surface_left.txt )_right_surfmap.sm ./results/partialgm_25_GM_surface_resampled/$(basename $file _partialgm_25_GM_surface_left.txt )_partialgm_25_GM_surface_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_WM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_WM_stereo_left.obj ./results/partialwm_25_WM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_smooth_left.txt ./surf_maps/$(basename $file _partialgm_25_GM_surface_left.txt )_left_surfmap.sm ./results/partialwm_25_WM_surface_resampled/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_WM_surface_stereo/$(basename $file _partialgm_25_GM_surface_left.txt )_WM_stereo_right.obj ./results/partialwm_25_WM_surface_smoothed/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_smooth_right.txt ./surf_maps/$(basename $file _partialgm_25_GM_surface_left.txt )_right_surfmap.sm ./results/partialwm_25_WM_surface_resampled/$(basename $file _partialgm_25_GM_surface_left.txt )_partialwm_25_WM_surface_rsl_left.txt
+done > ./joblist_resample
 ```
