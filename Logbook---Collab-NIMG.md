@@ -18,3 +18,19 @@ rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/project
 rsync -avz -e 'ssh -p 8764' ./processing/*  paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/collab_NIMG/denoised/processing
 scp ./Civet211_denoised/*/transforms/linear/*tal.xfm ./processing/transforms
 ```
+For real this time
+```
+scp /data/chamal/projects/emilyO/Tissue_contrast/collab/denoised/new_surfaces/25_GM_surfaces/* /data/chamal/projects/paroli/collab_NIMG/denoised/25_GM_surfaces_transformed
+scp /data/chamal/projects/emilyO/Tissue_contrast/collab/denoised/new_surfaces/25_WM_surfaces/* /data/chamal/projects/paroli/collab_NIMG/denoised/25_WM_surfaces_transformed
+scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/transforms/linear/*_t1_tal.xfm /data/chamal/projects/paroli/collab_NIMG/denoised/transforms
+scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/classify/*_exactgm.mnc /data/chamal/projects/paroli/collab_NIMG/denoised/GM_partial_volumes
+scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/classify/*_exactwm.mnc /data/chamal/projects/paroli/collab_NIMG/denoised/WM_partial_volumes
+```
+Sample partial volumes on 25_WM_surface
+```
+
+```
+Sample partial volumes on 25_GM_surfaces
+```
+
+```
