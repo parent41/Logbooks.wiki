@@ -224,3 +224,10 @@ HA0038
 HA0056
 HA0065
 ```
+
+## 22-01-2021
+### CIVET for ADB used the wrong inputs, so use aurélie's correct CIVET output
+Copy-paste
+```
+scp -r /data/chamal/projects/aurelie/CIVET/Output-ADB/* /data/chamal/projects/paroli/CIVET_ADB_aurelie
+```
