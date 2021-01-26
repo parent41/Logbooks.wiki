@@ -171,6 +171,57 @@ ADB0050-19-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_2.mnc not renamed: ADB0050.m
 ADB0060-12-3D_FLAIR(t2_spc_da-fl_irprep_sag_p2_iso)_2.mnc not renamed: ADB0060.mnc already exists
 file named 2018_05_FLAIR.mnc ???
 ```
+Rename T1s
+```
+rename -n 's/.{11}(.*)/$1/' *
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/_t1.mnc/' *
+```
+errors
+```
+ADB0060-11-MPRAGEADNI_iPAT2_2.mnc not renamed: ADB0060.mnc already exists
+ADB0112-19-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0112.mnc already exists
+ADB0114-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0114.mnc already exists
+ADB0204-20-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0204.mnc already exists
+ADB0208-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0208.mnc already exists
+ADB0256-7-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0256.mnc already exists
+ADB0264-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0264.mnc already exists
+ADB0331-20-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0331.mnc already exists
+ADB0350-22-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB0350.mnc already exists
+ADB1002-22-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB1002.mnc already exists
+ADB1003-13-MPRAGEADNI_iPAT2_1.mnc not renamed: ADB1003.mnc already exists
+```
+Rename T2s
+```
+rename -n 's/.{11}(.*)/$1/' *
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/_t2.mnc/' *
+```
+Errors
+```
+ADB0060-10-T2w_space_2.mnc not renamed: ADB0060.mnc already exists
+ADB0075-12-T2w_space_1.mnc not renamed: ADB0075.mnc already exists
+ADB0114-12-T2w_space_1.mnc not renamed: ADB0114.mnc already exists
+ADB0133-23-T2w_space_1.mnc not renamed: ADB0133.mnc already exists
+ADB0147-12-T2w_space_1.mnc not renamed: ADB0147.mnc already exists
+ADB0147-21-T2w_space_1.mnc not renamed: ADB0147.mnc already exists
+ADB0148-12-T2w_space_1.mnc not renamed: ADB0148.mnc already exists
+ADB0178-4-T2w_space_1.mnc not renamed: ADB0178.mnc already exists
+ADB0194-19-T2w_space_1.mnc not renamed: ADB0194.mnc already exists
+ADB0204-21-T2w_space_1.mnc not renamed: ADB0204.mnc already exists
+ADB0208-12-T2w_space_1.mnc not renamed: ADB0208.mnc already exists
+ADB0208-5001-PosDisp:[10]T2w_space_1.mnc not renamed: ADB0208.mnc already exists
+ADB0208-5001-PosDisp:[10]T2w_space_2.mnc not renamed: ADB0208.mnc already exists
+ADB0212-12-T2w_space_1.mnc not renamed: ADB0212.mnc already exists
+ADB0215-12-T2w_space_1.mnc not renamed: ADB0215.mnc already exists
+ADB0238-12-T2w_space_1.mnc not renamed: ADB0238.mnc already exists
+ADB0256-6-T2w_space_1.mnc not renamed: ADB0256.mnc already exists
+ADB0264-12-T2w_space_1.mnc not renamed: ADB0264.mnc already exists
+ADB0271-12-T2w_space_1.mnc not renamed: ADB0271.mnc already exists
+ADB0281-12-T2w_space_1.mnc not renamed: ADB0281.mnc already exists
+ADB0342-12-T2w_space_1.mnc not renamed: ADB0342.mnc already exists
+ADB1003-12-T2w_space_1.mnc not renamed: ADB1003.mnc already exists
+```
 ### Copy-paste prevent-ad files for Mahsa
 Copy-pastes
 ```
