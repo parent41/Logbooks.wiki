@@ -229,7 +229,28 @@ scp /data/chamal/projects/marie-lise/prevent-ad/raw_data/MINC/FLAIR/all/* /data/
 scp /data/chamal/projects/aurelie/Prevent_AD/rawdata/T2/* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/prevent_ad/T2
 scp /data/chamal/projects/aurelie/Prevent_AD/rawdata/T1/* /data/chamal/projects/paroli/WMH_ADB/data_for_mahsa/prevent_ad/T1
 ```
+Rename FLAIRs
+```
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/_FLAIR.mnc/' *
+```
+Rename T2s
+```
+rename -n 's/.{18}(.*)/$1/' *
+rename -n 's/^(.{7}).*(\..*)$/$1$2/' *
+rename -n 's/\.mnc$/_T2.mnc/' *
+```
+Errors
+```
+MTL0647_346730_PREBL00_20170516_160743977_T2w_space.mnc not renamed: MTL0647.mnc already exists
+MTL0669_527016_PREBL00_20170515_152532811_T2w_space.mnc not renamed: MTL0669.mnc already exists
+```
 Rename T1s
 ```
 rename -n 's/.{18}(.*)/$1/' *
+rename -n 's/\.mnc$/_T1.mnc/' *
+```
+Errors
+```
+MTL0647_346730_PREBL00_20170516_160743977_MPRAGE.mnc not renamed: MTL0647.mnc already exists
 ```
