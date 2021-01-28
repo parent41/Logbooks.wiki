@@ -85,3 +85,29 @@ Copy-paste results on local computer for descriptive stats
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/collab_NIMG/denoised/results/partialgm_25_GM_surface_resampled/* .
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/collab_NIMG/denoised/results/partialwm_25_WM_surface_resampled/* .
 ```
+
+## 28-01-2021
+### Evaluate CSF partial volumes on 25_GM_surface
+Processing
+```
+# Evaluate partial volumes on GM and WM
+for file in ./CSF_partial_volumes/*;
+do
+echo volume_object_evaluate ./CSF_partial_volumes/$(basename $file _pve_exactcsf.mnc)_pve_exactcsf.mnc ./25_GM_surface_stereo/$(basename $file _pve_exactcsf.mnc)_GM_stereo_left.obj  ./results/partialcsf_25_GM_surface/$(basename $file _pve_exactcsf.mnc)_partialcsf_25_GM_surface_left.txt 
+echo volume_object_evaluate ./CSF_partial_volumes/$(basename $file _pve_exactcsf.mnc)_pve_exactcsf.mnc ./25_GM_surface_stereo/$(basename $file _pve_exactcsf.mnc)_GM_stereo_right.obj  ./results/partialcsf_25_GM_surface/$(basename $file _pve_exactcsf.mnc)_partialcsf_25_GM_surface_right.txt
+done > ./joblist_sample
+
+# Smooth values
+for file in ./results/partialcsf_25_GM_surface/*left*;
+do
+echo depth_potential -smooth 28.28 ./results/partialcsf_25_GM_surface/$(basename $file _partialcsf_25_GM_surface_left.txt )_partialcsf_25_GM_surface_left.txt  ./25_GM_surface_stereo/$(basename $file _partialcsf_25_GM_surface_left.txt )_GM_stereo_left.obj  ./results/partialcsf_25_GM_surface_smoothed/$(basename $file _partialcsf_25_GM_surface_left.txt )_partialcsf_25_GM_surface_smooth_left.txt
+echo depth_potential -smooth 28.28 ./results/partialcsf_25_GM_surface/$(basename $file _partialcsf_25_GM_surface_left.txt )_partialcsf_25_GM_surface_right.txt ./25_GM_surface_stereo/$(basename $file _partialcsf_25_GM_surface_left.txt )_GM_stereo_right.obj  ./results/partialcsf_25_GM_surface_smoothed/$(basename $file _partialcsf_25_GM_surface_left.txt )_partialcsf_25_GM_surface_smooth_right.txt
+done > ./joblist_smooth
+
+# Resample into RSL space
+for file in ./results/partialcsf_25_GM_surface_smoothed/*left*; 
+do
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_GM_surface_stereo/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_GM_stereo_left.obj ./results/partialcsf_25_GM_surface_smoothed/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_partialcsf_25_GM_surface_smooth_left.txt ./surf_maps/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_left_surfmap.sm ./results/partialcsf_25_GM_surface_resampled/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_partialcsf_25_GM_surface_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_GM_surface_stereo/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_GM_stereo_right.obj ./results/partialcsf_25_GM_surface_smoothed/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_partialcsf_25_GM_surface_smooth_right.txt ./surf_maps/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_right_surfmap.sm ./results/partialcsf_25_GM_surface_resampled/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_partialcsf_25_GM_surface_rsl_right.txt
+done > ./joblist_resample
+```
