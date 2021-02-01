@@ -111,3 +111,19 @@ echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/sur
 echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_GM_surface_stereo/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_GM_stereo_right.obj ./results/partialcsf_25_GM_surface_smoothed/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_partialcsf_25_GM_surface_smooth_right.txt ./surf_maps/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_right_surfmap.sm ./results/partialcsf_25_GM_surface_resampled/$(basename $file _partialcsf_25_GM_surface_smooth_left.txt)_partialcsf_25_GM_surface_rsl_right.txt
 done > ./joblist_resample
 ```
+
+## 01-02-2021
+### Calculate distance between surfaces
+Copy-pastes
+```
+scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/thickness/*_native_rms_rsl_tlaplace_20mm_left.txt /data/chamal/projects/paroli/collab_NIMG/denoised/cortical_thickness/CT
+scp /data/chamal/projects/paroli/collab_NIMG/Civet211_denoised/*/thickness/*_native_rms_rsl_tlaplace_20mm_right.txt /data/chamal/projects/paroli/collab_NIMG/denoised/cortical_thickness/CT
+```
+Divide CT by 2 (25% + 25% of CT for distance between surfaces)
+```
+for file in ./results/resampled/*left*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_twos.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_left.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_left.txt
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_right.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_right.txt
+done > ./joblist_mid-thickness_rsl_inverse
+```
