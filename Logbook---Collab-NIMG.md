@@ -127,3 +127,17 @@ echo vertstats_math -old_style_file -div ./bunch_of_twos.txt ./results/resampled
 echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_right.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_right.txt
 done > ./joblist_mid-thickness_rsl_inverse
 ```
+
+## 11-02-2021
+### Spin test of mean GWC and mean half_CT
+Copy-pastes
+```
+scp /data/chamal/projects/emilyO/Tissue_contrast/collab/denoised/ratios/25_percent/*left_smoothed_20mm_rsl.txt /data/chamal/projects/paroli/project_collab_NIMG/denoised/GWC_25_percent
+scp /data/chamal/projects/emilyO/Tissue_contrast/collab/denoised/ratios/25_percent/*right_smoothed_20mm_rsl.txt /data/chamal/projects/paroli/project_collab_NIMG/denoised/GWC_25_percent
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/project_collab_NIMG/denoised/GWC_25_percent/* .
+```
+Run Rscirpt calculating mean and sd
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17 R/3.5.1 RMINC/1.5.2.3^minc-toolkit-1.9.17^R-3.5.1
+Rscript descriptive_stats_GWC.R
+```
