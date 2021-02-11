@@ -141,3 +141,7 @@ Run Rscirpt calculating mean and sd
 module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17 R/3.5.1 RMINC/1.5.2.3^minc-toolkit-1.9.17^R-3.5.1
 Rscript descriptive_stats_GWC.R
 ```
+Spin test
+```
+matlab -r 'SpinPermuCIVET(/data/chamal/projects/paroli/project_collab_NIMG/denoised/analysis/spin-test/data/GWC_left_mean.csv,/data/chamal/projects/paroli/project_collab_NIMG/denoised/analysis/spin-test/data/GWC_right_mean.csv,1000,results)'
+```
