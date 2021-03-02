@@ -438,3 +438,80 @@ echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled
 echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_right.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_right.txt
 done > ./joblist_mid-thickness_rsl_inverse
 ```
+
+## 2021-03-02
+### Sample t1w/t2w values at 25% of CT for all cohorts
+For all cohorts
+```
+####### REDO WITH SURFACES AT 25% OF CT #########
+
+#Create surface at 25% of CT
+mkdir 25_surface
+mkdir gray_surface
+mkdir 25_surface_transformed
+mkdir results_25
+cd results_25
+mkdir unsmoothed
+mkdir smoothed
+mkdir resampled
+cd ..
+
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_gray_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/gray_surface
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_gray_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/gray_surface
+
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/thickness/*_native_mc_20mm_white_left.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/curvature
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/thickness/*_native_mc_20mm_white_right.txt /data/chamal/projects/paroli/BSC_validation/LAM_controls/curvature
+
+rename -n 's/.{4}(.*)/$1/' *
+rename -n 's/^/ADB/' *
+
+for file in ./gray_surface/*left*
+        do
+                echo average_surfaces ./25_surface/$(basename $file _gray_surface_left_81920.obj)_25_surface_left.obj none none 1 $file ./mid_surface/$(basename $file _gray_surface_left_81920.obj)_mid_surface_left_81920.obj
+        done > joblist_25_surface
+for file in ./gray_surface/*right*
+        do
+                echo average_surfaces ./25_surface/$(basename $file _gray_surface_right_81920.obj)_25_surface_right.obj none none 1 $file ./mid_surface/$(basename $file _gray_surface_right_81920.obj)_mid_surface_right_81920.obj
+        done >> joblist_25_surface
+
+#Apply transforms to 25_surface
+for file in ./transform_combined/*;
+do
+echo transform_objects ./25_surface/$(basename $file _combined.xfm)_25_surface_left.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_transformed_left.obj 
+echo transform_objects ./25_surface/$(basename $file _combined.xfm)_25_surface_right.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_transformed_right.obj 
+done > ./joblist_transform_25_surface
+
+# Evaluate scan values on the 25_surface - unsmoothed
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_transformed_left.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_25_CT_unsmoothed_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_transformed_right.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_25_CT_unsmoothed_right.txt
+done > ./joblist_25_CT_unsmoothed
+
+# Smooth values
+
+module unload anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17
+module load anaconda/2.3 CIVET/1.1.12
+
+for file in ./results_25/unsmoothed/*left*;
+do
+echo depth_potential -smooth 28.28 ./results_25/unsmoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_unsmoothed_left.txt ./25_surface_transformed/$(basename $file _25_CT_unsmoothed_left.txt)_transformed_left.obj  ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_left.txt
+echo depth_potential -smooth 28.28 ./results_25/unsmoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_unsmoothed_right.txt ./25_surface_transformed/$(basename $file _25_CT_unsmoothed_left.txt)_transformed_right.obj  ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_right.txt
+done > ./joblist_25_CT_smoothed
+
+# Resample into RSL space
+for file in ./results_25/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_surface/$(basename $file _25_CT_unsmoothed_left.txt)_25_surface_left.obj ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_left.txt ./surf_maps/$(basename $file _25_CT_unsmoothed_left.txt)_left_surfmap.sm ./results_25/resampled/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/1.1.12/build/CIVET-1.1.12/models/surf_reg_model_left.obj ./25_surface/$(basename $file _25_CT_unsmoothed_left.txt)_25_surface_right.obj ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_right.txt ./surf_maps/$(basename $file _25_CT_unsmoothed_left.txt)_right_surfmap.sm ./results_25/resampled/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_rsl_right.txt
+done > ./joblist_25_CT_resampled
+```
+
+### Rerun CIVET for ADB and HA to get mean-curvature values
+Run CIVET
+```
+for file in input/*t1.mnc; do
+echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
+  -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
+done > joblist
+```
