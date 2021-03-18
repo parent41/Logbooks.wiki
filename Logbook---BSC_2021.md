@@ -515,3 +515,54 @@ echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-c
   -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
 done > joblist
 ```
+
+## 18-03-2021
+### Used wrong CIVET version for all the markers... So have to rerun every marker for every cohort
+### BSC and GWC
+```
+rsync -a -f"+ */" -f"- *" ./BSC_and_GWC ./BSC_and_GWC_new/
+scp ./BSC_and_GWC/methods/* ./BSC_and_GWC_new/methods
+mv ./BSC_and_GWC/scans/* ./BSC_and_GWC_new/scans
+mv ./BSC_and_GWC/surfaces/WM_0_surfaces/* ./BSC_and_GWC_new//surfaces/WM_0_surfaces
+mv ./BSC_and_GWC/surfaces/GM_50_surfaces/* ./BSC_and_GWC_new//surfaces/GM_50_surfaces
+mv ./BSC_and_GWC/surf_map/* ./BSC_and_GWC_new/surf_map
+
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.16 R/3.4.0 R-extras/3.4.0 rstudio/1.1.463 RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0 mni.cortical.statistics/0.9.4 qbatch/2.2
+module unload minc-toolkit/1.9.16
+module load CIVET/2.1.0
+
+./methods/generate_gray_surfaces.sh 0 50 25
+qbatch -N ADB joblist_GM_25
+./methods/generate_gray_surfaces.sh 0 25 12_5
+qbatch -N ADB joblist_GM_12_5
+./methods/generate_gray_surfaces.sh 0 12_5 6_25
+qbatch -N ADB joblist_GM_6_25
+./methods/generate_gray_surfaces.sh 12_5 25 18_75
+qbatch -N ADB joblist_GM_18_75
+
+module unload CIVET/2.1.0
+module load minc-toolkit/1.9.16 
+./methods/generate_white_surfaces.sh
+qbatch -N ADB joblist_WM
+
+module unload minc-toolkit/1.9.16
+module load CIVET/2.1.0
+./methods/sample_surfaces.sh GM_50
+./methods/sample_surfaces.sh GM_25
+./methods/sample_surfaces.sh GM_18_75
+./methods/sample_surfaces.sh GM_12_5
+./methods/sample_surfaces.sh GM_6_25
+./methods/sample_surfaces.sh WM_0
+./methods/sample_surfaces.sh WM_6_25
+./methods/sample_surfaces.sh WM_12_5
+./methods/sample_surfaces.sh WM_18_75
+./methods/sample_surfaces.sh WM_25
+qbatch -N ADB ./methods/joblist_sample
+
+
+
+```
+
+### t1t2_ratio
+
+### R1
