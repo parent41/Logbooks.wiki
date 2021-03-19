@@ -508,7 +508,7 @@ done > ./joblist_25_CT_resampled
 ```
 
 ### Rerun CIVET for ADB and HA to get mean-curvature values
-Run CIVET
+Processing
 ```
 for file in input/*t1.mnc; do
 echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
@@ -571,10 +571,23 @@ module load CIVET/2.1.0
 ./methods/smooth_sigmoid.sh
 qbatch -N ADB ./methods/joblist_smoothed
 
-
-
+./methods/resample.sh
+qbatch -N ADB joblist_resample
 ```
+Copy-pastes for analyses
+```
+scp /data/chamal/projects/paroli/BSC_validation/ADB_all/BSC_and_GWC_new/sigmoid_fit/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/ADB_results_BSC
+scp /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC_new/sigmoid_fit/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/HA_results_BSC
+scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/BSC_and_GWC_new/sigmoid_fit/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/LAM_results_BSC
 
+scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/pipeline_outputs/ADB_results_CT/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/ADB_results_CT
+scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/pipeline_outputs/HA_results_CT/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/HA_results_CT
+scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/pipeline_outputs/LAM_results_CT/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/LAM_results_CT
+
+scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/pipeline_outputs/ADB_curvature/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/ADB_curvature
+scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/pipeline_outputs/HA_curvature/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/HA_curvature
+scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/pipeline_outputs/LAM_curvature/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/LAM_curvature
+```
 ### t1t2_ratio
 ```
 
