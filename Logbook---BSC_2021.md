@@ -589,10 +589,64 @@ scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/p
 scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/pipeline_outputs/LAM_curvature/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/LAM_curvature
 ```
 ### t1t2_ratio
+Processing
 ```
 rm ./results_25/smoothed/*
 rm ./results_25/resampled/*
 
-```
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
 
+for file in ./results_25/unsmoothed/*left*;
+do
+echo depth_potential -smooth 28.28 ./results_25/unsmoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_unsmoothed_left.txt ./25_surface_transformed/$(basename $file _25_CT_unsmoothed_left.txt)_transformed_left.obj  ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_left.txt
+echo depth_potential -smooth 28.28 ./results_25/unsmoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_unsmoothed_right.txt ./25_surface_transformed/$(basename $file _25_CT_unsmoothed_left.txt)_transformed_right.obj  ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_right.txt
+done > ./joblist_25_CT_smoothed
+qbatch -N ADB joblist_25_CT_smoothed
+
+for file in ./results_25/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_surface/$(basename $file _25_CT_unsmoothed_left.txt)_25_surface_left.obj ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_left.txt ./surf_maps/$(basename $file _25_CT_unsmoothed_left.txt)_left_surfmap.sm ./results_25/resampled/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_surface/$(basename $file _25_CT_unsmoothed_left.txt)_25_surface_right.obj ./results_25/smoothed/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_smoothed_right.txt ./surf_maps/$(basename $file _25_CT_unsmoothed_left.txt)_right_surfmap.sm ./results_25/resampled/$(basename $file _25_CT_unsmoothed_left.txt)_25_CT_rsl_right.txt
+done > ./joblist_25_CT_resampled
+qbatch -N ADB joblist_25_CT_resampled
+```
+copy-pastes for analyses
+```
+scp /data/chamal/projects/paroli/BSC_validation/ADB_all/t1t2_ratio/results_25/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/ADB_results_t1t2_ratio
+scp /data/chamal/projects/paroli/BSC_validation/HA/t1t2_ratio/results_25/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/HA_results_t1t2_ratio
+scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/results_25/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/LAM_results_t1t2_ratio
+```
 ### R1
+Processing
+```
+rm ./results/smoothed/*
+rm ./results/resampled/*
+
+for file in ./results/unsmoothed/*left*;
+do
+echo depth_potential -smooth 20 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_left.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt
+echo depth_potential -smooth 20 ./results/unsmoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _mid-thickness_unsmoothed_left.txt)_transformed_right.obj  ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt
+done > ./joblist_mid-thickness_smoothed
+qbatch -N LAM joblist_mid-thickness_smoothed
+
+for file in ./results/unsmoothed/*left*; 
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_left.txt /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_left_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/mid_surface/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results/smoothed/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_smoothed_right.txt /data/chamal/projects/paroli/BSC_validation/ADB_HC/t1w-t2w_ratio/surf_maps/$(basename $file _mid-thickness_unsmoothed_left.txt)_right_surfmap.sm ./results/resampled/$(basename $file _mid-thickness_unsmoothed_left.txt)_mid-thickness_rsl_right.txt
+done > ./joblist_mid-thickness_resampled
+qbatch -N LAM joblist_mid-thickness_resampled
+
+for file in ./results/resampled/*left*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_left.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_left.txt
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results/resampled/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_right.txt ./results/rsl_inverse/$(basename $file _mid-thickness_rsl_left.txt)_mid-thickness_rsl_inv_right.txt
+done > ./joblist_mid-thickness_rsl_inverse
+qbatch -N ADB joblist_mid-thickness_rsl_inverse
+
+```
+Copy-pastes for analyses
+```
+scp /data/chamal/projects/paroli/BSC_validation/ADB_all/R1/results/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/ADB_results_R1
+scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/R1/results/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/LAM_results_R1
+```
