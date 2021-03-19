@@ -590,6 +590,8 @@ scp /data/chamal/projects/paroli/BSC_validation/Analysis/analysis_civet_1.1.12/p
 ```
 ### t1t2_ratio
 ```
+rm ./results_25/smoothed/*
+rm ./results_25/resampled/*
 
 ```
 
