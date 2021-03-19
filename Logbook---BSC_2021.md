@@ -559,10 +559,25 @@ module load CIVET/2.1.0
 ./methods/sample_surfaces.sh WM_25
 qbatch -N ADB ./methods/joblist_sample
 
+module unload CIVET/2.1.0
+module load minc-toolkit/1.9.16 
+./methods/run_sigmoid_unsmoothed.sh
+cd ./methods
+qbatch -N ADB joblist_unsmoothed
+cd ..
+
+module unload minc-toolkit/1.9.16
+module load CIVET/2.1.0
+./methods/smooth_sigmoid.sh
+qbatch -N ADB ./methods/joblist_smoothed
+
 
 
 ```
 
 ### t1t2_ratio
+```
+
+```
 
 ### R1
