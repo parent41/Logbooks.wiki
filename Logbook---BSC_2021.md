@@ -650,3 +650,19 @@ Copy-pastes for analyses
 scp /data/chamal/projects/paroli/BSC_validation/ADB_all/R1/results/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/ADB_results_R1
 scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/R1/results/resampled/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/LAM_results_R1
 ```
+## 17-05-2021
+### Error : t1t2 ratio was sampled at 75% of CT, not at 25% of CT...
+### So redo t1t2 ratio at 25% of CT
+### Copy-pastes
+
+```
+scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/t1t2_ratio/white_surface
+scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/t1t2_ratio/white_surface
+
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/HA/t1t2_ratio/white_surface
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/HA/t1t2_ratio/white_surface
+
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/white_surface
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/white_surface
+```
+
