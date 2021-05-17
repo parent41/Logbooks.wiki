@@ -654,7 +654,6 @@ scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/R1/results/resample
 ### Error : t1t2 ratio was sampled at 75% of CT, not at 25% of CT...
 ### So redo t1t2 ratio at 25% of CT
 ### Copy-pastes
-
 ```
 scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/t1t2_ratio/white_surface
 scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/ADB_all/t1t2_ratio/white_surface
@@ -664,5 +663,36 @@ scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*_white_surface_rig
 
 scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/white_surface
 scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/white_surface
+```
+### Processing (for ADB, HA and LAM)
+```
+# Upsample T1w to 0.64mm isotropic
+
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+
+for file in ./T1w_raw/*;
+do
+echo autocrop -isostep 0.64 $file ./T1w_raw_upsampled/$(basename $file _t1_raw.mnc)_t1w_raw_upsampled.mnc
+done > joblist_upsample
+
+#Register T2w to T1w using rigid body transformation : transformation
+
+for file in ./T2w_raw/*;
+do
+echo bestlinreg_g -nmi -lsq6 ./T2w_raw/$(basename $file _t2_raw.mnc)_t2_raw.mnc ./T1w_raw_upsampled/$(basename $file _t2_raw.mnc)_t1w_raw_upsampled.mnc ./transforms/$(basename $file _t2_raw.mnc)_transform.xfm
+done > ./joblist_transform
+
+#Register T2w to T1 using rigid body transformation : resample
+
+for file in ./T2w_raw/*;
+do
+echo mincresample -like ./T1w_raw_upsampled/$(basename $file _t2_raw.mnc)_t1w_raw_upsampled.mnc -sinc -short -unsigned -transform ./transforms/$(basename $file _t2_raw.mnc)_transform.xfm $file ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc
+done > ./joblist_resample
+
+#Create T1w/T2w images
+for file in ./T2w_raw/*;
+do
+echo minccalc -expression "(A[0]>0.05*$(mincstats -quiet -max ./T1w_raw_upsampled/$(basename $file _t2_raw.mnc)_t1w_raw_upsampled.mnc) && A[1]>0.05*$(mincstats -quiet -max ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc))?A[0]/A[1]:0" ./T1w_raw_upsampled/$(basename $file _t2_raw.mnc)_t1w_raw_upsampled.mnc ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc ./T1w-T2w_volume/$(basename $file _t2_raw.mnc)_ratio.mnc
+done > ./joblist_t1t2_volume
 ```
 
