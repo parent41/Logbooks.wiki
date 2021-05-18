@@ -729,5 +729,25 @@ do
 echo transform_objects ./25_surface/$(basename $file _combined.xfm)_25_surface_left.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_25_GM_transformed_left.obj 
 echo transform_objects ./25_surface/$(basename $file _combined.xfm)_25_surface_right.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_25_GM_transformed_right.obj 
 done > ./joblist_transform_25_GM
+
+# Evaluate scan values on the mid surface - unsmoothed
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_left.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_25_GM_unsmoothed_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_right.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_25_GM_unsmoothed_right.txt
+done > ./joblist_25_GM_unsmoothed
+
+# Smooth values
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_25/unsmoothed/*left*;
+do
+echo depth_potential -smooth 20 ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_left.txt ./25_surface_transformed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_transformed_left.obj  ./results_25/smoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_smoothed_left.txt
+echo depth_potential -smooth 20 ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_right.txt ./25_surface_transformed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_transformed_right.obj  ./results_25/smoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_smoothed_left.txt
+done > ./joblist_25_GM_smoothed
+
+
 ```
 
