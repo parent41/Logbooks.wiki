@@ -664,7 +664,7 @@ scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/surfaces/*_white_surface_rig
 scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/white_surface
 scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/LAM_7*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/white_surface
 ```
-### Processing (for ADB, HA and LAM)
+### Processing t1t2_ratio (for ADB, HA and LAM)
 ```
 # Upsample T1w to 0.64mm isotropic
 
@@ -700,5 +700,34 @@ for file in ./t1w_civet_input/*;
 do
 echo bestlinreg_g -nmi -lsq6 -close ./t1w_civet_input/$(basename $file _t1.mnc)_t1.mnc ./T1w-T2w_volume/$(basename $file _t1.mnc)_ratio.mnc ./transform_sampling/$(basename $file _t1.mnc)_transform_t1_to_ratio.xfm  
 done > ./joblist_transform_sampling
+
+#Get the inverse of the linear transform from CIVET
+for file in ./civet_transforms/*;
+do
+echo xfminvert ./civet_transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./transform_inverse/$(basename $file _t1_tal.xfm)_t1_tal_invert.xfm
+done > ./joblist_transform_inverse
+
+#Combine transforms
+for file in ./transform_inverse/*;
+do
+echo xfmconcat ./transform_inverse/$(basename $file _t1_tal_invert.xfm)_t1_tal_invert.xfm ./transform_sampling/$(basename $file _t1_tal_invert.xfm)_transform_t1_to_ratio.xfm ./transform_combined/$(basename $file _t1_tal_invert.xfm)_combined.xfm
+done > ./joblist_transform_combine
+
+# Generate 25% CT surfaces
+for file in ./white_surface/*left*
+        do
+                echo average_surfaces ./25_surface/$(basename $file _white_surface_left_81920.obj)_25_surface_left.obj none none 1 $file ./mid_surface/$(basename $file _white_surface_left_81920.obj)_mid_surface_left_81920.obj
+        done > joblist_25_surface
+for file in ./white_surface/*right*
+        do
+                echo average_surfaces ./25_surface/$(basename $file _white_surface_right_81920.obj)_25_surface_right.obj none none 1 $file ./mid_surface/$(basename $file _white_surface_right_81920.obj)_mid_surface_right_81920.obj
+        done >> joblist_25_surface
+
+#Apply transforms to 25 GM surfaces
+for file in ./transform_combined/*;
+do
+echo transform_objects ./25_surface/$(basename $file _combined.xfm)_25_surface_left.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_25_GM_transformed_left.obj 
+echo transform_objects ./25_surface/$(basename $file _combined.xfm)_25_surface_right.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_25_GM_transformed_right.obj 
+done > ./joblist_transform_25_GM
 ```
 
