@@ -694,5 +694,11 @@ for file in ./T2w_raw/*;
 do
 echo minccalc -expression "(A[0]>0.05*$(mincstats -quiet -max ./T1w_raw_upsampled/$(basename $file _t2_raw.mnc)_t1w_raw_upsampled.mnc) && A[1]>0.05*$(mincstats -quiet -max ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc))?A[0]/A[1]:0" ./T1w_raw_upsampled/$(basename $file _t2_raw.mnc)_t1w_raw_upsampled.mnc ./resample/$(basename $file _t2_raw.mnc)_T2_lsq6.mnc ./T1w-T2w_volume/$(basename $file _t2_raw.mnc)_ratio.mnc
 done > ./joblist_t1t2_volume
+
+#Align your T1 scan with ratio scan
+for file in ./t1w_civet_input/*;
+do
+echo bestlinreg_g -nmi -lsq6 -close ./t1w_civet_input/$(basename $file _t1.mnc)_t1.mnc ./T1w-T2w_volume/$(basename $file _t1.mnc)_ratio.mnc ./transform_sampling/$(basename $file _t1.mnc)_transform_t1_to_ratio.xfm  
+done > ./joblist_transform_sampling
 ```
 
