@@ -896,3 +896,11 @@ echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25/rsl_i
 echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25/rsl_inverse/$(basename $file _25_GM_rsl_left.txt)_25_GM_rsl_inv_right.txt ./results_25/rsl_inverse_times1000/$(basename $file _25_GM_rsl_left.txt)_25_GM_rsl_inv_times1000_right.txt
 done > ./joblist_25_GM_rsl_inverse_times1000
 ```
+## 31-05-2021
+### Process T1w/T2w ratio at 25% of CT in WM for all cohorts
+Copy-pastes
+```
+scp /data/chamal/projects/paroli/BSC_validation/ADB_all/BSC_and_GWC/surfaces/WM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/ADB_all/t1t2_ratio/25_WM_surface
+scp /data/chamal/projects/paroli/BSC_validation/LAM*/BSC_and_GWC/surfaces/WM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/LAM*/t1t2_ratio/25_WM_surface
+scp /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/surfaces/WM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/HA/t1t2_ratio/25_WM_surface
+```
