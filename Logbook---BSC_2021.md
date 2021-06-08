@@ -1009,4 +1009,11 @@ module unload minc-toolkit/1.9.16
 module load CIVET/2.1.0
 ./methods/smooth_sigmoid_BigBrain.sh
 ./methods/joblist_smoothed_all
+
+# Take only first 40962 vertices of every vertex file
+for file in ./sigmoid_fit/smoothed/*
+do
+head -n 40962 $file > ./sigmoid_fit/smoothed_40962/$(basename $file .txt)_40962.txt
+done
+
 ```
