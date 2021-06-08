@@ -993,7 +993,7 @@ module load CIVET/2.1.0
 # Divide sampled surfaces by 100
 for file in ./samples/*;
 do
-echo vertstats_math -old_style_file -div ./bunch_of_100.txt $file ./samples_div_100/$(basename $file .txt)_div100.txt
+echo vertstats_math -old_style_file -div $file ./bunch_of_100.txt ./samples_div_100/$(basename $file .txt)_div100.txt
 done > ./joblist_div100
 ./joblist_div100
 
