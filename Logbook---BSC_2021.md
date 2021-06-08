@@ -938,3 +938,8 @@ echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/
 echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_WM_surface/$(basename $file _25_WM_unsmoothed_left.txt)_WM_25_surface_right.obj ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_right.txt ./surf_maps/$(basename $file _25_WM_unsmoothed_left.txt)_right_surfmap.sm ./results_25_WM/resampled/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_rsl_right.txt
 done > ./joblist_25_WM_resampled
 ```
+## 2021-06-08
+### Process BSC for BigBrain
+Inputs:
+> scans = full8_400um_2009b_sym.mnc
+> 
