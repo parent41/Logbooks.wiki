@@ -990,6 +990,13 @@ module load CIVET/2.1.0
 ./methods/sample_surfaces.sh WM_25
 ./methods/joblist_sample
 
+# Divide sampled surfaces by 100
+for file in ./samples/*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_100.txt $file ./samples_div_100/$(basename $file .txt)_div100.txt
+done > ./joblist_div100
+./joblist_div100
+
 # Fit unsmoothed sigmoid curve
 module unload CIVET/2.1.0
 module load minc-toolkit/1.9.16 
