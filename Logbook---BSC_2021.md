@@ -1084,7 +1084,7 @@ done > ./joblist_50_GM_resampled
 ```
 ## 2021-06-14
 ### Process R1 at 50% of CT
-Process ADB and LAM
+Process
 ```
 module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
 
