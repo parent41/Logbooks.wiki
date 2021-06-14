@@ -1082,3 +1082,11 @@ echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/
 echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_surface/$(basename $file _50_GM_unsmoothed_left.txt)_25_surface_right.obj ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_right.txt ./surf_maps/$(basename $file _50_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_50/resampled/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_rsl_right.txt
 done > ./joblist_50_GM_resampled
 ```
+## 2021-06-14
+### Process R1 at 50% of CT
+Process
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+
+
+```
