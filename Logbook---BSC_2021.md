@@ -1084,9 +1084,45 @@ done > ./joblist_50_GM_resampled
 ```
 ## 2021-06-14
 ### Process R1 at 50% of CT
-Process
+Process ADB and LAM
 ```
 module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
 
+for file in ./qT1_raw/*;
+do
+echo volume_object_evaluate $file ./mid-surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_left.obj ./results_50/unsmoothed/$(basename $file _qt1_raw.mnc)_50_GM_unsmoothed_left.txt 
+echo volume_object_evaluate $file ./mid-surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_right.obj ./results_50/unsmoothed/$(basename $file _qt1_raw.mnc)_50_GM_unsmoothed_right.txt
+done > ./joblist_50_GM_unsmoothed
 
+# Smooth values
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_50/unsmoothed/*left*;
+do
+echo depth_potential -smooth 20 ./results_50/unsmoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _50_GM_unsmoothed_left.txt)_transformed_left.obj  ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_left.txt
+echo depth_potential -smooth 20 ./results_50/unsmoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _50_GM_unsmoothed_left.txt)_transformed_right.obj  ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_right.txt
+done > ./joblist_50_GM_smoothed
+
+# Resample into RSL space
+for file in ./results_50/unsmoothed/*left*; 
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ../t1t2_ratio/mid_surface/$(basename $file _50_GM_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_left.txt ../t1t2_ratio/surf_maps/$(basename $file _50_GM_unsmoothed_left.txt)_left_surfmap.sm ./results_50/resampled/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ../t1t2_ratio/mid_surface/$(basename $file _50_GM_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_right.txt ../t1t2_ratio/surf_maps/$(basename $file _50_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_50/resampled/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_rsl_right.txt
+done > ./joblist_50_GM_resampled
+
+# Compute inverse of resampled values
+for file in ./results_50/resampled/*left*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results_50/resampled/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_left.txt ./results_50/rsl_inverse/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_left.txt
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results_50/resampled/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_right.txt ./results_50/rsl_inverse/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_right.txt
+done > ./joblist_50_GM_rsl_inverse
+
+# x1000
+for file in ./results_50/resampled/*left*;
+do
+echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_50/rsl_inverse/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_left.txt ./results_50/rsl_inverse_times1000/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_times1000_left.txt
+echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_50/rsl_inverse/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_right.txt ./results_50/rsl_inverse_times1000/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_times1000_right.txt
+done > ./joblist_50_GM_rsl_inverse_times1000
 ```
