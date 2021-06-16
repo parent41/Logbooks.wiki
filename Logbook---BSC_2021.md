@@ -1186,23 +1186,29 @@ done > ./joblist_25_GM_resampled
 ```
 R1
 ```
-# Evaluate scan values on the 25 surface - unsmoothed
-for file in ./T1w-T2w_volume/*;
-do
-echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_left.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_t1t2_25GM_left.txt 
-echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_right.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_t1t2_25GM_right.txt
-done > ./joblist_25_GM_unsmoothed
-
 # Resample into RSL space
-
-module unload minc-toolkit/1.9.17
-module load CIVET/2.1.0
-
-for file in ./results_25/unsmoothed/*left*;
+for file in ./results_25/unsmoothed/*left*; 
 do
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_surface/$(basename $file _t1t2_25GM_left.txt)_25_surface_left.obj ./results_25/unsmoothed/$(basename $file _t1t2_25GM_left.txt)_t1t2_25GM_left.txt ./surf_maps/$(basename $file _t1t2_25GM_left.txt)_left_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_rsl_left.txt
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_surface/$(basename $file _t1t2_25GM_left.txt)_25_surface_right.obj ./results_25/unsmoothed/$(basename $file _t1t2_25GM_left.txt)_t1t2_25GM_right.txt ./surf_maps/$(basename $file _t1t2_25GM_left.txt)_right_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_rsl_right.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ../t1t2_ratio/25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_25_surface_left.obj ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_left.txt ../t1t2_ratio/surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_left_surfmap.sm ./results_25/resampled_only/$(basename $file _25_GM_unsmoothed_left.txt)_R1_25GM_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ../t1t2_ratio/25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_25_surface_right.obj ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_right.txt ../t1t2_ratio/surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_25/resampled_only/$(basename $file _25_GM_unsmoothed_left.txt)_R1_25GM_rsl_right.txt
 done > ./joblist_25_GM_resampled
+
+# Compute inverse of resampled values
+for file in ./results_25/resampled_only/*left*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results_25/resampled_only/$(basename $file _R1_25GM_rsl_left.txt)_R1_25GM_rsl_left.txt ./results_25/resampled_only_inverse/$(basename $file _left.txt)_inv_left.txt
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results_25/resampled_only/$(basename $file _R1_25GM_rsl_left.txt)_R1_25GM_rsl_right.txt ./results_25/resampled_only_inverse/$(basename $file _left.txt)_inv_right.txt
+done > ./joblist_R1_25GM_rsl_inverse
+
+# x1000
+for file in ./results_25/resampled_only/*left*;
+do
+echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25/resampled_only_inverse/$(basename $file _R1_25GM_rsl_left.txt)_R1_25GM_rsl_inv_left.txt ./results_25/resampled_only_inverse_times1000/$(basename $file _left.txt)_times1000_left.txt
+echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25/resampled_only_inverse/$(basename $file _R1_25GM_rsl_left.txt)_R1_25GM_rsl_inv_right.txt ./results_25/resampled_only_inverse_times1000/$(basename $file _left.txt)_times1000_right.txt
+done > ./joblist_R1_25GM_rsl_inverse_times1000
+
+
+
 ```
 BSC and GWC
 ```
