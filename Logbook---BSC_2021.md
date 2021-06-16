@@ -1149,3 +1149,13 @@ HA
 scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
 scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
 ```
+# Run CIVET for HA to get unsmoothed mean_curvature files
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/aurelie/CIVET/Input_T1/HA/* /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_HA/input
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/aurelie/CIVET/Input_mask/HA/* /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_HA/input
+
+for file in input/*t1.mnc; do
+echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
+  -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
+done > joblist
+```
