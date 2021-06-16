@@ -1249,3 +1249,17 @@ do
 echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./surfaces/GM_50_surfaces/$(basename $file _model_ratio_right_40962.txt)_GM_50_surface_right.obj $file ./surf_map/$(basename $file _model_ratio_right_40962.txt)_right_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
 done >> joblist_resample
 ```
+Copy-pastes
+```
+scp /data/chamal/projects/paroli/BSC_validation/ADB_all/t1t2_ratio/results_25/resampled_only/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_t1t2_ratio_25_rsl_only
+scp /data/chamal/projects/paroli/BSC_validation/ADB_all/R1/results_25/resampled_only_inverse_times1000/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_R1_25_rsl_only
+scp /data/chamal/projects/paroli/BSC_validation/ADB_all/BSC_and_GWC/sigmoid_fit/resampled_only/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_BSC_rsl_only
+
+scp /data/chamal/projects/paroli/BSC_validation/HA/t1t2_ratio/results_25/resampled_only/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_t1t2_ratio_25_rsl_only
+scp /data/chamal/projects/paroli/BSC_validation/HA/R1/results_25/resampled_only_inverse_times1000/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_R1_25_rsl_only
+scp /data/chamal/projects/paroli/BSC_validation/HA/BSC_and_GWC/sigmoid_fit/resampled_only/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_BSC_rsl_only
+
+scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/t1t2_ratio/results_25/resampled_only/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_t1t2_ratio_25_rsl_only
+scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/R1/results_25/resampled_only_inverse_times1000/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_R1_25_rsl_only
+scp /data/chamal/projects/paroli/BSC_validation/LAM_controls/BSC_and_GWC/sigmoid_fit/resampled_only/* /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_BSC_rsl_only
+```
