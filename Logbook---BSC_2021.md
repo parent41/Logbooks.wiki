@@ -1149,13 +1149,38 @@ HA
 scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
 scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
 ```
-# Run CIVET for HA to get unsmoothed mean_curvature files
+### Run CIVET for HA to get unsmoothed mean_curvature files
 ```
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/aurelie/CIVET/Input_T1/HA/* /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_HA/input
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/aurelie/CIVET/Input_mask/HA/* /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_HA/input
+
+module load cobralab/2019b
 
 for file in input/*t1.mnc; do
 echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
   -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
 done > joblist
+```
+### Process all markers : resampled but not smoothed
+t1t2_ratio
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+
+# Evaluate scan values on the 25 surface - unsmoothed
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_left.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_t1t2_25GM_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_right.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_t1t2_25GM_right.txt
+done > ./joblist_25_GM_unsmoothed
+
+# Resample into RSL space
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_25/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_surface/$(basename $file _t1t2_25GM_left.txt)_25_surface_left.obj ./results_25/unsmoothed/$(basename $file _t1t2_25GM_left.txt)_t1t2_25GM_left.txt ./surf_maps/$(basename $file _t1t2_25GM_left.txt)_left_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_surface/$(basename $file _t1t2_25GM_left.txt)_25_surface_right.obj ./results_25/unsmoothed/$(basename $file _t1t2_25GM_left.txt)_t1t2_25GM_right.txt ./surf_maps/$(basename $file _t1t2_25GM_left.txt)_right_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_right.txt
+done > ./joblist_25_GM_resampled
 ```
