@@ -1126,3 +1126,26 @@ echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_50/rsl_i
 echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_50/rsl_inverse/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_right.txt ./results_50/rsl_inverse_times1000/$(basename $file _50_GM_rsl_left.txt)_50_GM_rsl_inv_times1000_right.txt
 done > ./joblist_50_GM_rsl_inverse_times1000
 ```
+## 2021-06-16
+### Get unsmoothed files
+Mean_curvature
+```
+ADB
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/aurelieb/CIVET/output/*/thickness/*_native_mc_rsl_0mm_white_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_curvature_unsmoothed
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/aurelieb/CIVET/output/*/thickness/*_native_mc_rsl_0mm_white_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_curvature_unsmoothed
+LAM
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/*/thickness/*_native_mc_rsl_0mm_white_left.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_curvature_unsmoothed
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/*/thickness/*_native_mc_rsl_0mm_white_right.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_curvature_unsmoothed
+```
+Thickness
+```
+ADB
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/aurelieb/CIVET/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/aurelieb/CIVET/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
+LAM
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
+scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
+HA
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
+```
