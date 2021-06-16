@@ -1206,38 +1206,40 @@ done > ./joblist_25_GM_resampled
 ```
 BSC and GWC
 ```
-#!/bin/bash
-# This function resamples subject-level surface data to a common mesh using surfmap files from CIVET.
 
-
-for file in ./sigmoid_fit/unsmoothed/*_model_c_left_log.txt
+# Take first 40962 lines of BSC files
+for file in ./sigmoid_fit/unsmoothed/*.txt
 do
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_left_log.txt)_GM_50_surface_left.obj $file ./surf_map/$(basename $file _model_c_left_log.txt)_left_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
+head -n 40962 $file > ./sigmoid_fit/unsmoothed/$(basename $file .txt)_40962.txt
+done
+
+for file in ./sigmoid_fit/unsmoothed/*_model_c_left_log_40962.txt
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_left_log_40962.txt)_GM_50_surface_left.obj $file ./surf_map/$(basename $file _model_c_left_log_40962.txt)_left_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
 done > joblist_resample
 
-for file in ./sigmoid_fit/unsmoothed/*_model_c_right_log.txt
+for file in ./sigmoid_fit/unsmoothed/*_model_c_right_log_40962.txt
 do
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_right_log.txt)_GM_50_surface_right.obj $file ./surf_map/$(basename $file _model_c_right_log.txt)_right_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_right_log_40962.txt)_GM_50_surface_right.obj $file ./surf_map/$(basename $file _model_c_right_log_40962.txt)_right_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
 done >> joblist_resample
 
-for file in ./sigmoid_fit/unsmoothed/*_model_c_left.txt
+for file in ./sigmoid_fit/unsmoothed/*_model_c_left_40962.txt
 do
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_left.txt)_GM_50_surface_left.obj $file ./surf_map/$(basename $file _model_c_left.txt)_left_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_left_40962.txt)_GM_50_surface_left.obj $file ./surf_map/$(basename $file _model_c_left_40962.txt)_left_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
 done >> joblist_resample
 
-for file in ./sigmoid_fit/unsmoothed/*_model_c_right.txt
+for file in ./sigmoid_fit/unsmoothed/*_model_c_right_40962.txt
 do
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_right.txt)_GM_50_surface_right.obj $file ./surf_map/$(basename $file _model_c_right.txt)_right_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./surfaces/GM_50_surfaces/$(basename $file _model_c_right_40962.txt)_GM_50_surface_right.obj $file ./surf_map/$(basename $file _model_c_right_40962.txt)_right_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
 done >> joblist_resample
 
-for file in ./sigmoid_fit/unsmoothed/*_model_ratio_left.txt
+for file in ./sigmoid_fit/unsmoothed/*_model_ratio_left_40962.txt
 do
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./surfaces/GM_50_surfaces/$(basename $file _model_ratio_left.txt)_GM_50_surface_left.obj $file ./surf_map/$(basename $file _model_ratio_left.txt)_left_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./surfaces/GM_50_surfaces/$(basename $file _model_ratio_left_40962.txt)_GM_50_surface_left.obj $file ./surf_map/$(basename $file _model_ratio_left_40962.txt)_left_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
 done >> joblist_resample
 
-for file in ./sigmoid_fit/unsmoothed/*_model_ratio_right.txt
+for file in ./sigmoid_fit/unsmoothed/*_model_ratio_right_40962.txt
 do
-echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./surfaces/GM_50_surfaces/$(basename $file _model_ratio_right.txt)_GM_50_surface_right.obj $file ./surf_map/$(basename $file _model_ratio_right.txt)_right_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./surfaces/GM_50_surfaces/$(basename $file _model_ratio_right_40962.txt)_GM_50_surface_right.obj $file ./surf_map/$(basename $file _model_ratio_right_40962.txt)_right_surfmap.sm ./sigmoid_fit/resampled_only/$(basename $file .txt)_rsl.txt
 done >> joblist_resample
-
 ```
