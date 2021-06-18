@@ -1446,5 +1446,14 @@ do
 echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_25_surface_left.obj ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_left.txt ./surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_left_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_rsl_left.txt
 echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_25_surface_right.obj ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_right.txt ./surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_rsl_right.txt
 done > ./joblist_25_GM_resampled
+```
+### unsmoothed mean curvature are missing for some ADB IDs, have to rerun CIVET...
+Copy-pastes
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/aurelie/CIVET/Input_T1/ADB/* .
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/aurelie/CIVET/Input_mask/ADB/* .
+```
+Process
+```
 
 ```
