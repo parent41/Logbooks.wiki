@@ -1140,8 +1140,8 @@ scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/*/thickness/*_nati
 Thickness
 ```
 ADB
-rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/aurelieb/CIVET/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
-rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/aurelieb/CIVET/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
+scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_rsl_only
+scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_rsl_only
 LAM
 scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
 scp /data/lepage/LAM/data/processed/civet/2.1.0/batch1/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/Analysis/pipeline_outputs/all_CT_unsmoothed
