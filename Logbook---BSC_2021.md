@@ -1505,6 +1505,6 @@ module load cobralab/2018b
 
 for file in input/*t1.mnc; do
 echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
-  -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:30 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
+  -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
 done > joblist
 ```
