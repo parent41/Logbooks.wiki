@@ -1462,3 +1462,19 @@ Errors : some mc_0mm were missing in new CIVET outputs, used outputs in Aurélie
 ADB0007
 ADB0294
 ```
+## 2021-06-28
+### Bpipe for LAM high-risk controls
+Copy-pastes
+```
+scp /data/lepage/LAM/data/raw/minc/7*/*/*_mprage_*.mnc /data/chamal/projects/paroli/bpipe/LAM/inputs
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/bpipe/LAM/inputs ./inputs/
+```
+Run
+```
+git clone https://github.com/CobraLab/minc-bpipe-library.git
+rm minc-bpipe-library/bpipe.config
+mkdir bpipe-outputs && cd bpipe-outputs
+module load cobralab
+../minc-bpipe-library/bpipe-batch.sh ../minc-bpipe-library/pipeline.bpipe ../inputs/*.mnc > joblist #to generate a joblist
+qbatch -N bpipe --chunksize 1 --walltime=8:00:00 joblist #to submit jobs to Niagara queing system
+```
