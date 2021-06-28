@@ -1478,6 +1478,7 @@ module load cobralab
 ../minc-bpipe-library/bpipe-batch.sh ../minc-bpipe-library/pipeline.bpipe ../inputs/*.mnc > joblist #to generate a joblist
 qbatch -N bpipe --chunksize 1 --walltime=8:00:00 joblist #to submit jobs to Niagara queing system
 ```
+Errors : 7006_1_mprage_wip900_6.convert.n4correct.mnc failed, but not a problem because this ID is not used in my analyses
 ### CIVET for LAM high-risk controls with bpipe outputs
 Copy-pastes
 ```
