@@ -1480,7 +1480,7 @@ qbatch -N bpipe --chunksize 1 --walltime=8:00:00 joblist #to submit jobs to Niag
 ```
 Errors : 7006_1_mprage_wip900_6.convert.n4correct.mnc failed, but not a problem because this ID is not used in my analyses
 ### CIVET for LAM high-risk controls with bpipe outputs
-Copy-pastes
+Copy-pastes (only take those with ND)
 ```
 scp /home/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.mnc /home/m/mchakrav/parent41/scratch/CIVET_LAM/input
 scp /home/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.beastmask.mnc /home/m/mchakrav/parent41/scratch/CIVET_LAM/input
@@ -1488,7 +1488,9 @@ rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe/bpipe-ou
 ```
 Run CIVET
 ```
-module load cobralab/2018b
+module load cobralab/2018a
+module load gcc/7.3.0 boost/1.66.0 hdf5/1.8.20 gnuplot
+module load CIVET/2.1.0
 
 for file in input/*t1.mnc; do
 echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
