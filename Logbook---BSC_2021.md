@@ -1478,3 +1478,33 @@ module load cobralab
 ../minc-bpipe-library/bpipe-batch.sh ../minc-bpipe-library/pipeline.bpipe ../inputs/*.mnc > joblist #to generate a joblist
 qbatch -N bpipe --chunksize 1 --walltime=8:00:00 joblist #to submit jobs to Niagara queing system
 ```
+### CIVET for LAM high-risk controls with bpipe outputs
+Copy-pastes
+```
+scp /gpfs/fs0/scratch/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.mnc /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_LAM/input
+scp /gpfs/fs0/scratch/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.beastmask.mnc /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_LAM/input
+```
+rename files
+```
+mkdir t1
+mkdir mask
+mv *cutneckapplyautocrop.mnc t1
+mv *cutneckapplyautocrop.beastmask.mnc mask
+cd t1
+rename .mnc _t1.mnc *mnc
+cd ..
+cd mask
+rename .mnc _mask.mnc *mnc
+cd ..
+mv ./t1/* .
+mv ./mask/* .
+```
+Run CIVET
+```
+module load cobralab/2018b
+
+for file in input/*t1.mnc; do
+echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
+  -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:30 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
+done > joblist
+```
