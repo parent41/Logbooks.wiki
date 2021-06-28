@@ -1482,23 +1482,9 @@ Errors : 7006_1_mprage_wip900_6.convert.n4correct.mnc failed, but not a problem 
 ### CIVET for LAM high-risk controls with bpipe outputs
 Copy-pastes
 ```
-scp /gpfs/fs0/scratch/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.mnc /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_LAM/input
-scp /gpfs/fs0/scratch/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.beastmask.mnc /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_LAM/input
-```
-rename files
-```
-mkdir t1
-mkdir mask
-mv *cutneckapplyautocrop.mnc t1
-mv *cutneckapplyautocrop.beastmask.mnc mask
-cd t1
-rename .mnc _t1.mnc *mnc
-cd ..
-cd mask
-rename .mnc _mask.mnc *mnc
-cd ..
-mv ./t1/* .
-mv ./mask/* .
+scp /home/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.mnc /home/m/mchakrav/parent41/scratch/CIVET_LAM/input
+scp /home/m/mchakrav/parent41/scratch/bpipe/bpipe-outputs/run*/*wip900_ND*cutneckapplyautocrop.beastmask.mnc /home/m/mchakrav/parent41/scratch/CIVET_LAM/input
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe/bpipe-outputs/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/bpipe/LAM/outputs
 ```
 Run CIVET
 ```
