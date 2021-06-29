@@ -1497,3 +1497,65 @@ echo CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-c
   -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 0:20 -area-fwhm 0:40 -volume-fwhm 0:40 -granular -run $(basename $file _t1.mnc)
 done > joblist
 ```
+## 2021-06-29
+### LAM high-risk controls : Process BSC and GWC
+Copy-pastes
+```
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/final/*_tal.mnc /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/scans
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/surfaces/*_white_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/surfaces/WM_0_surfaces/
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/surfaces/*_white_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/surfaces/WM_0_surfaces/
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/surfaces/*_mid_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/surfaces/GM_50_surfaces/
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/surfaces/*_mid_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/surfaces/GM_50_surfaces/
+scp /data/chamal/projects/paroli/CIVET/LAM/output/7001_1/transforms/surfreg/*surfmap.sm /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/surf_map
+```
+Rename files
+
+Processing (with all sigmoid parameters and residuals)
+```
+#!/bin/bash
+
+# Load modules
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 R/3.5.1 minc-stuffs/0.1.24^minc-toolkit-1.9.17 rstudio/1.1.463 RMINC/1.5.2.3^minc-toolkit-1.9.17^R-3.5.1 mni.cortical.statistics/0.9.4 qbatch/2.2
+
+# Generate new gray matter surfaces
+./methods/generate_gray_surfaces.sh 0 50 25
+qbatch joblist_GM_25
+./methods/generate_gray_surfaces.sh 0 25 12_5
+qbatch joblist_GM_12_5
+./methods/generate_gray_surfaces.sh 0 12_5 6_25
+qbatch joblist_GM_6_25
+./methods/generate_gray_surfaces.sh 12_5 25 18_75
+qbatch joblist_GM_18_75
+
+# Generate new white matter surfaces
+./methods/generate_white_surfaces.sh
+qbatch joblist_WM
+
+# Sample surfaces
+./methods/sample_surfaces.sh GM_50
+./methods/sample_surfaces.sh GM_25
+./methods/sample_surfaces.sh GM_18_75
+./methods/sample_surfaces.sh GM_12_5
+./methods/sample_surfaces.sh GM_6_25
+./methods/sample_surfaces.sh WM_0
+./methods/sample_surfaces.sh WM_6_25
+./methods/sample_surfaces.sh WM_12_5
+./methods/sample_surfaces.sh WM_18_75
+./methods/sample_surfaces.sh WM_25
+qbatch ./methods/joblist_sample
+
+# Smooth values
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+./methods/smooth_sigmoid_all_resid.sh
+qbatch ./methods/joblist_smoothed_all
+
+# Resample
+./methods/resample_all_resid.sh
+qbatch -N HA joblist_resample_all
+```
+### LAM high-risk controls : Process T1w/T2w ratio
+Copy-pastes
+```
+
+```
