@@ -1553,9 +1553,27 @@ qbatch ./methods/joblist_smoothed_all
 # Resample
 ./methods/resample_all_resid.sh
 qbatch -N HA joblist_resample_all
+
+# Resample unsmoothed values
+for file in ./sigmoid_fit/unsmoothed/*.txt
+do
+    head -n 40962 $file > ./sigmoid_fit/resampled_only/$(basename $file .txt)_40962.txt
+done
+./methods/resample_only_all_resid.sh
+qbatch joblist_resample_all_only
+cd ./sigmoid_fit/resampled_only
+rm *40962*
 ```
 ### LAM high-risk controls : Process T1w/T2w ratio
 Copy-pastes
 ```
-
+scp /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/surfaces/GM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/25_surface
+scp /data/chamal/projects/paroli/BSC_validation/LAM_new/BSC_and_GWC/surfaces/WM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/25_WM_surface
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/transforms/linear/*_t1_tal.xfm /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/civet_transforms
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/surfaces/*_mid_surface_left_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/mid_surface
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/surfaces/*_mid_surface_right_81920.obj /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/mid_surface
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/transforms/surfreg/* /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/surf_maps
+scp /data/chamal/projects/paroli/CIVET/LAM/output/*/native/*_t1.mnc /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/t1w_civet_input
+scp /data/chamal/projects/paroli/raw_data/LAM/t1/* /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/T1w_raw
+scp /data/chamal/projects/paroli/raw_data/LAM/t2/* /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/T2w_raw
 ```
