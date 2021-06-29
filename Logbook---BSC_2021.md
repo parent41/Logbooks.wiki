@@ -1577,3 +1577,12 @@ scp /data/chamal/projects/paroli/CIVET/LAM/output/*/native/*_t1.mnc /data/chamal
 scp /data/chamal/projects/paroli/raw_data/LAM/t1/* /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/T1w_raw
 scp /data/chamal/projects/paroli/raw_data/LAM/t2/* /data/chamal/projects/paroli/BSC_validation/LAM_new/t1t2_ratio/T2w_raw
 ```
+Processing
+```
+
+```
+### LAM high-risk controls : Process R1
+Copy-pastes
+```
+scp /data/chamal/projects/paroli/raw_data/LAM/mp2rage/* /data/chamal/projects/paroli/BSC_validation/LAM_new/R1/qT1_raw
+```
