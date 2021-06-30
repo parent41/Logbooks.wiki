@@ -1586,3 +1586,30 @@ Copy-pastes
 ```
 scp /data/chamal/projects/paroli/raw_data/LAM/mp2rage/* /data/chamal/projects/paroli/BSC_validation/LAM_new/R1/qT1_raw
 ```
+## 2021-06-30
+### Previous LAM processing didn't work, still cohort effect...
+### Process all the cohorts together, from raw to markers
+### Bpipe
+Copy-pastes
+```
+scp /data/lepage/LAM/data/raw/minc/7*/*/*mprage_wip900_ND*.mnc /data/chamal/projects/paroli/bpipe/ADB_HA_LAM/inputs
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*MPRAGEADNI_iPAT2*.mnc /data/chamal/projects/paroli/bpipe/ADB_HA_LAM/inputs
+scp /data/chamal/projects/healthy-aging/subjects/HA*/mri/minc/*/*t1* /data/chamal/projects/paroli/bpipe/ADB_HA_LAM/inputs
+
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/bpipe/ADB_HA_LAM/inputs/* /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe/ADB_HA_LAM/inputs
+```
+Processing
+```
+git clone https://github.com/CobraLab/minc-bpipe-library.git
+rm minc-bpipe-library/bpipe.config
+mkdir bpipe-outputs && cd bpipe-outputs
+module load cobralab
+../minc-bpipe-library/bpipe-batch.sh ../minc-bpipe-library/pipeline.bpipe ../inputs/*.mnc > joblist #to generate a joblist
+qbatch -N bpipe_all --chunksize 1 --walltime=8:00:00 joblist #to submit jobs to Niagara queing system
+```
+### CIVET
+Copy-pastes
+```
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe/ADB_HA_LAM/bpipe-outputs/run*/*cutneckapplyautocrop.mnc paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/CIVET/ADB_HA_LAM/input
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe/ADB_HA_LAM/bpipe-outputs/run*/*cutneckapplyautocrop.beastmask.mnc paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/CIVET/ADB_HA_LAM/input
+```
