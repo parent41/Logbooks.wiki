@@ -1612,4 +1612,18 @@ Copy-pastes
 ```
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe/ADB_HA_LAM/bpipe-outputs/run*/*cutneckapplyautocrop.mnc paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/CIVET/ADB_HA_LAM/input
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe/ADB_HA_LAM/bpipe-outputs/run*/*cutneckapplyautocrop.beastmask.mnc paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/CIVET/ADB_HA_LAM/input
+
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/CIVET/ADB_HA_LAM/input/* /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/input
 ```
+Process
+```
+module load cobralab/2018a
+module load gcc/7.3.0 boost/1.66.0 hdf5/1.8.20 gnuplot
+module load CIVET/2.1.0
+
+for file in input/*t1.mnc; do
+echo > CIVET_Processing_Pipeline -sourcedir input -targetdir output -lsq12 -mean-curvature \
+  -mask-hippocampus -resample-surfaces -N3-distance 0 -correct-pve -surface-atlas AAL -interp sinc -template 0.50 -thickness tlaplace 20:0 -area-fwhm 40:0 -volume-fwhm 40 -granular -run $(basename $file _t1.mnc)
+done > joblist
+
+qbatch -N CIVET -w 12:00:00 joblist```
