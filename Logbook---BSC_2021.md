@@ -1628,3 +1628,43 @@ done > joblist
 
 qbatch -N CIVET -w 12:00:00 joblist
 ```
+## 2021-07-01
+### Process BSC and GWC with previous CIVET outputs
+Copy-pastes
+```
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/final/*tal.mnc paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/scans
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/surfaces/*_white_surface_left_81920.obj paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/WM_0_surfaces
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/surfaces/*_white_surface_right_81920.obj paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/WM_0_surfaces
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/surfaces/*_mid_surface_left_81920.obj paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/GM_50_surfaces
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/surfaces/*_mid_surface_right_81920.obj paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/GM_50_surfaces
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/transforms/surfreg/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surf_map/
+```
+### Process t1w/t2w ratio with previous CIVET outputs
+Copy-pastes
+```
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/transforms/linear/*t1_tal.xfm paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/civet_transforms
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/native/*_t1.mnc paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/t1w_civet_input
+
+scp /data/chamal/projects/paroli/bpipe/ADB_HA_LAM/inputs/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/T1w_raw
+scp /data/chamal/projects/paroli/raw_data/LAM/t2/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/T2w_raw
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*T2w_space*.mnc /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/T2w_raw
+scp /data/chamal/projects/healthy-aging/subjects/*/mri/minc/*/*t2_1.mnc /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/T2w_raw
+
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/GM_50_surfaces/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/mid_surface
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/GM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/25_surface
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/WM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/25_WM_surface
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surf_map/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/surf_maps
+```
+### Cortical thickness and mean curvature
+Copy-pastes
+```
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_mc_rsl_0mm_white_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_mc_rsl_0mm_white_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_mc_rsl_20mm_white_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/20mm
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_mc_rsl_20mm_white_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/20mm
+
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_rms_rsl_tlaplace_20mm_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_rms_rsl_tlaplace_20mm_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
+```
