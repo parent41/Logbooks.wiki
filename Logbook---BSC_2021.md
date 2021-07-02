@@ -1639,6 +1639,67 @@ rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_L
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/surfaces/*_mid_surface_right_81920.obj paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/GM_50_surfaces
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/transforms/surfreg/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surf_map/
 ```
+Process
+```
+#!/bin/bash
+# Load modules
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 R/3.5.1 minc-stuffs/0.1.24^minc-toolkit-1.9.17 rstudio/1.1.463 RMINC/1.5.2.3^minc-toolkit-1.9.17^R-3.5.1 mni.cortical.statistics/0.9.4 qbatch/2.2
+
+# Generate new gray matter surfaces
+./methods/generate_gray_surfaces.sh 0 50 25
+qbatch joblist_GM_25
+./methods/generate_gray_surfaces.sh 0 25 12_5
+qbatch joblist_GM_12_5
+./methods/generate_gray_surfaces.sh 0 12_5 6_25
+qbatch joblist_GM_6_25
+./methods/generate_gray_surfaces.sh 12_5 25 18_75
+qbatch joblist_GM_18_75
+
+# Generate new white matter surfaces
+./methods/generate_white_surfaces.sh
+qbatch joblist_WM
+
+# Sample surfaces
+./methods/sample_surfaces.sh GM_50
+./methods/sample_surfaces.sh GM_25
+./methods/sample_surfaces.sh GM_18_75
+./methods/sample_surfaces.sh GM_12_5
+./methods/sample_surfaces.sh GM_6_25
+./methods/sample_surfaces.sh WM_0
+./methods/sample_surfaces.sh WM_6_25
+./methods/sample_surfaces.sh WM_12_5
+./methods/sample_surfaces.sh WM_18_75
+./methods/sample_surfaces.sh WM_25
+qbatch ./methods/joblist_sample
+
+# Fit unsmoothed sigmoid curve
+./methods/run_sigmoid_unsmoothed_all_resid.sh
+cd ./methods
+qbatch -N LAM joblist_unsmoothed_all
+cd ..
+
+# Smooth values
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+./methods/smooth_sigmoid_all_resid.sh
+qbatch ./methods/joblist_smoothed_all
+
+# Resample smoothed values
+./methods/resample_all_resid.sh
+qbatch joblist_resample_all
+
+# Resample unsmoothed values
+for file in ./sigmoid_fit/unsmoothed/*.txt
+do
+    head -n 40962 $file > ./sigmoid_fit/resampled_only/$(basename $file .txt)_40962.txt
+done
+
+./methods/resample_only_all_resid.sh
+qbatch joblist_resample_all_only
+
+cd ./sigmoid_fit/resampled_only
+rm *40962*
+```
 ### Process t1w/t2w ratio with previous CIVET outputs
 Copy-pastes
 ```
@@ -1655,6 +1716,173 @@ scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/
 scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surfaces/WM_25_surfaces/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/25_WM_surface
 scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/BSC_and_GWC/surf_map/* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/surf_maps
 ```
+Process
+```
+#!/bin/bash
+# Create T1w/T2w images
+
+# Upsample T1w to 0.64mm isotropic
+
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+
+for file in ./T1w_raw/*;
+do
+echo autocrop -isostep 0.64 $file ./T1w_raw_upsampled/$(basename $file _t1_raw.mnc)_t1w_raw_upsampled.mnc
+done > joblist_upsample
+
+#Register T2w to T1w using rigid body transformation : transformation
+
+for file in ./T2w_raw/*;
+do
+echo bestlinreg_g -nmi -lsq6 ./T2w_raw/$(basename $file _t2w_raw.mnc)_t2w_raw.mnc ./T1w_raw_upsampled/$(basename $file _t2w_raw.mnc)_t1w_raw_upsampled.mnc ./transforms/$(basename $file _t2w_raw.mnc)_transform.xfm
+done > ./joblist_transform
+
+#Register T2w to T1 using rigid body transformation : resample
+
+for file in ./T2w_raw/*;
+do
+echo mincresample -like ./T1w_raw_upsampled/$(basename $file _t2w_raw.mnc)_t1w_raw_upsampled.mnc -sinc -short -unsigned -transform ./transforms/$(basename $file _t2w_raw.mnc)_transform.xfm $file ./resample/$(basename $file _t2w_raw.mnc)_T2_lsq6.mnc
+done > ./joblist_resample
+
+#Create T1w/T2w images
+for file in ./T2w_raw/*;
+do
+echo minccalc -expression "(A[0]>0.05*$(mincstats -quiet -max ./T1w_raw_upsampled/$(basename $file _t2w_raw.mnc)_t1w_raw_upsampled.mnc) && A[1]>0.05*$(mincstats -quiet -max ./resample/$(basename $file _t2w_raw.mnc)_T2_lsq6.mnc))?A[0]/A[1]:0" ./T1w_raw_upsampled/$(basename $file _t2w_raw.mnc)_t1w_raw_upsampled.mnc ./resample/$(basename $file _t2w_raw.mnc)_T2_lsq6.mnc ./T1w-T2w_volume/$(basename $file _t2w_raw.mnc)_ratio.mnc
+done > ./joblist_t1t2_volume
+
+#Align your T1 scan with ratio scan
+for file in ./t1w_civet_input/*;
+do
+echo bestlinreg_g -nmi -lsq6 -close ./t1w_civet_input/$(basename $file _t1.mnc)_t1.mnc ./T1w-T2w_volume/$(basename $file _t1.mnc)_ratio.mnc ./transform_sampling/$(basename $file _t1.mnc)_transform_t1_to_ratio.xfm  
+done > ./joblist_transform_sampling
+
+#Get the inverse of the linear transform from CIVET
+for file in ./civet_transforms/*;
+do
+echo xfminvert ./civet_transforms/$(basename $file _t1_tal.xfm)_t1_tal.xfm ./transform_inverse/$(basename $file _t1_tal.xfm)_t1_tal_invert.xfm
+done > ./joblist_transform_inverse
+
+#Combine transforms
+for file in ./transform_inverse/*;
+do
+echo xfmconcat ./transform_inverse/$(basename $file _t1_tal_invert.xfm)_t1_tal_invert.xfm ./transform_sampling/$(basename $file _t1_tal_invert.xfm)_transform_t1_to_ratio.xfm ./transform_combined/$(basename $file _t1_tal_invert.xfm)_combined.xfm
+done > ./joblist_transform_combine
+
+#Apply transforms to 25 GM surfaces
+for file in ./transform_combined/*;
+do
+echo transform_objects ./25_surface/$(basename $file _combined.xfm)_GM_25_surface_left.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_25_GM_transformed_left.obj 
+echo transform_objects ./25_surface/$(basename $file _combined.xfm)_GM_25_surface_right.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_surface_transformed/$(basename $file _combined.xfm)_25_GM_transformed_right.obj 
+done > ./joblist_transform_25_GM
+
+# Evaluate scan values on the 25 surface - unsmoothed
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_left.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_25_GM_unsmoothed_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_surface_transformed/$(basename $file _ratio.mnc)_25_GM_transformed_right.obj ./results_25/unsmoothed/$(basename $file _ratio.mnc)_25_GM_unsmoothed_right.txt
+done > ./joblist_25_GM_unsmoothed
+
+# Smooth values
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_25/unsmoothed/*left*;
+do
+echo depth_potential -smooth 20 ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_left.txt ./25_surface_transformed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_transformed_left.obj  ./results_25/smoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_smoothed_left.txt
+echo depth_potential -smooth 20 ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_right.txt ./25_surface_transformed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_transformed_right.obj  ./results_25/smoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_smoothed_right.txt
+done > ./joblist_25_GM_smoothed
+
+# Resample into RSL space
+for file in ./results_25/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_GM_25_surface_left.obj ./results_25/smoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_smoothed_left.txt ./surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_left_surfmap.sm ./results_25/resampled/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_GM_25_surface_right.obj ./results_25/smoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_smoothed_right.txt ./surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_25/resampled/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_rsl_right.txt
+done > ./joblist_25_GM_resampled
+
+######## For 25% WM
+
+module unload CIVET/2.1.0 
+module load minc-toolkit/1.9.17
+
+#Apply transforms to 25 WM surfaces
+for file in ./transform_combined/*;
+do
+echo transform_objects ./25_WM_surface/$(basename $file _combined.xfm)_WM_25_surface_left.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_WM_surface_transformed/$(basename $file _combined.xfm)_25_WM_transformed_left.obj 
+echo transform_objects ./25_WM_surface/$(basename $file _combined.xfm)_WM_25_surface_right.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./25_WM_surface_transformed/$(basename $file _combined.xfm)_25_WM_transformed_right.obj 
+done > ./joblist_transform_25_WM
+
+# Evaluate scan values on the 25 WM surface - unsmoothed
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_WM_surface_transformed/$(basename $file _ratio.mnc)_25_WM_transformed_left.obj ./results_25_WM/unsmoothed/$(basename $file _ratio.mnc)_25_WM_unsmoothed_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./25_WM_surface_transformed/$(basename $file _ratio.mnc)_25_WM_transformed_right.obj ./results_25_WM/unsmoothed/$(basename $file _ratio.mnc)_25_WM_unsmoothed_right.txt
+done > ./joblist_25_WM_unsmoothed
+
+# Smooth values
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_25_WM/unsmoothed/*left*;
+do
+echo depth_potential -smooth 20 ./results_25_WM/unsmoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_unsmoothed_left.txt ./25_WM_surface_transformed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_transformed_left.obj  ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_left.txt
+echo depth_potential -smooth 20 ./results_25_WM/unsmoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_unsmoothed_right.txt ./25_WM_surface_transformed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_transformed_right.obj  ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_right.txt
+done > ./joblist_25_WM_smoothed
+
+# Resample into RSL space
+for file in ./results_25_WM/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_WM_surface/$(basename $file _25_WM_unsmoothed_left.txt)_WM_25_surface_left.obj ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_left.txt ./surf_maps/$(basename $file _25_WM_unsmoothed_left.txt)_left_surfmap.sm ./results_25_WM/resampled/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_WM_surface/$(basename $file _25_WM_unsmoothed_left.txt)_WM_25_surface_right.obj ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_right.txt ./surf_maps/$(basename $file _25_WM_unsmoothed_left.txt)_right_surfmap.sm ./results_25_WM/resampled/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_rsl_right.txt
+done > ./joblist_25_WM_resampled
+
+######## t1t2 ratio at 50% of CT in GM
+#Apply transforms to mid surfaces
+for file in ./transform_combined/*;
+do
+echo transform_objects ./mid_surface/$(basename $file _combined.xfm)_GM_50_surface_left.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./mid-surface_transformed/$(basename $file _combined.xfm)_50_GM_transformed_left.obj 
+echo transform_objects ./mid_surface/$(basename $file _combined.xfm)_GM_50_surface_right.obj ./transform_combined/$(basename $file _combined.xfm)_combined.xfm ./mid-surface_transformed/$(basename $file _combined.xfm)_50_GM_transformed_right.obj 
+done > ./joblist_transform_50_GM
+
+# Evaluate scan values on the mid surface - unsmoothed
+for file in ./T1w-T2w_volume/*;
+do
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./mid-surface_transformed/$(basename $file _ratio.mnc)_50_GM_transformed_left.obj ./results_50/unsmoothed/$(basename $file _ratio.mnc)_50_GM_unsmoothed_left.txt 
+echo volume_object_evaluate ./T1w-T2w_volume/$(basename $file _ratio.mnc)_ratio.mnc ./mid-surface_transformed/$(basename $file _ratio.mnc)_50_GM_transformed_right.obj ./results_50/unsmoothed/$(basename $file _ratio.mnc)_50_GM_unsmoothed_right.txt
+done > ./joblist_50_GM_unsmoothed
+
+# Smooth values
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_50/unsmoothed/*left*;
+do
+echo depth_potential -smooth 20 ./results_50/unsmoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_unsmoothed_left.txt ./mid-surface_transformed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_transformed_left.obj  ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_left.txt
+echo depth_potential -smooth 20 ./results_50/unsmoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_unsmoothed_right.txt ./mid-surface_transformed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_transformed_right.obj  ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_right.txt
+done > ./joblist_50_GM_smoothed
+
+# Resample into RSL space
+for file in ./results_50/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./mid_surface/$(basename $file _50_GM_unsmoothed_left.txt)_GM_50_surface_left.obj ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_left.txt ./surf_maps/$(basename $file _50_GM_unsmoothed_left.txt)_left_surfmap.sm ./results_50/resampled/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./mid_surface/$(basename $file _50_GM_unsmoothed_left.txt)_GM_50_surface_right.obj ./results_50/smoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_smoothed_right.txt ./surf_maps/$(basename $file _50_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_50/resampled/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_rsl_right.txt
+done > ./joblist_50_GM_resampled
+
+
+####### Unsmoothed and resampled at 25% in GM
+# Resample into RSL space
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_25/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_GM_25_surface_left.obj ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_left.txt ./surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_left_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_surface/$(basename $file _25_GM_unsmoothed_left.txt)_GM_25_surface_right.obj ./results_25/unsmoothed/$(basename $file _25_GM_unsmoothed_left.txt)_25_GM_unsmoothed_right.txt ./surf_maps/$(basename $file _25_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_25/resampled_only/$(basename $file _left.txt)_rsl_right.txt
+done > ./joblist_25_GM_resampled
+```
 ### Cortical thickness and mean curvature
 Copy-pastes
 ```
@@ -1667,4 +1895,18 @@ rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_L
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_rms_rsl_tlaplace_20mm_left.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/CIVET_ADB_HA_LAM/output/*/thickness/*_native_rms_rsl_tlaplace_20mm_right.txt paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/curvature/0mm
+```
+## 2021-07-02
+### Try t1t2_ratio with non ND raw files for LAM high-risk cohort
+Copy-pastes
+```
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/25_surface/7* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/25_surface
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/25_WM_surface/7* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/25_WM_surface
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/mid_surface/7* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/mid_surface
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/civet_transforms/7* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/civet_transforms/
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/surf_maps/7* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/surf_maps/
+scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/t1w_civet_input/7* /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/t1w_civet_input/
+
+scp /data/lepage/LAM/data/raw/minc/7*/*/*_mprage_wip900*.mnc /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/T1w_raw
+scp /data/lepage/LAM/data/raw/minc/7*/*/*_T2w_space*.mnc /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/T2w_raw
 ```
