@@ -1910,3 +1910,16 @@ scp /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio/t1w_civet_
 scp /data/lepage/LAM/data/raw/minc/7*/*/*_mprage_wip900*.mnc /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/T1w_raw
 scp /data/lepage/LAM/data/raw/minc/7*/*/*_T2w_space*.mnc /data/chamal/projects/paroli/BSC_validation/ADB_HA_LAM/t1t2_ratio_ND/T2w_raw
 ```
+## 2021-07-12
+### Process BSC divided by CT
+Copy-pastes
+```
+scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/ADB_all/cortical_thickness/0mm
+scp /data/chamal/projects/aurelie/CIVET/Output-ADB/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/ADB_all/cortical_thickness/0mm
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_rsl_tlaplace_0mm_left.txt /data/chamal/projects/paroli/BSC_validation/HA/cortical_thickness/0mm
+scp /data/chamal/projects/aurelie/CIVET/Output-HA/*/thickness/*_native_rms_rsl_tlaplace_0mm_right.txt /data/chamal/projects/paroli/BSC_validation/HA/cortical_thickness/0mm
+```
+Processing
+```
+
+```
