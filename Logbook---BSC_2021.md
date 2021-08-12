@@ -1923,3 +1923,18 @@ Processing
 ```
 
 ```
+## 2021-08-12
+### Calculate CT on BigBrain
+Inputs
+```
+gray_left_rsl_327680.obj
+gray_right_rsl_327680.obj
+white_left_rsl_327680.obj
+white_right_rsl_327680.obj
+bigbrain_to_icbm2009b_lin.xfm
+```
+Processing
+```
+cortical_thickness -tlaplace -fwhm 20 -transform ./inputs/bigbrain_to_icbm2009b_lin.xfm ./inputs/white_left_rsl_327680.obj ./inputs/gray_left_rsl_327680.obj ./outputs/BigBrain_native_rms_rsl_tlaplace_20mm_left.txt
+cortical_thickness -tlaplace -fwhm 20 -transform ./inputs/bigbrain_to_icbm2009b_lin.xfm ./inputs/white_right_rsl_327680.obj ./inputs/gray_right_rsl_327680.obj ./outputs/BigBrain_native_rms_rsl_tlaplace_20mm_right.txt
+```
