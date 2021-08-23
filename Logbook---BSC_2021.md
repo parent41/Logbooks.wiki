@@ -1938,3 +1938,59 @@ Processing
 cortical_thickness -tlaplace -fwhm 20 -transform ./inputs/bigbrain_to_icbm2009b_lin.xfm ./inputs/white_left_rsl_327680.obj ./inputs/gray_left_rsl_327680.obj ./outputs/BigBrain_native_rms_rsl_tlaplace_20mm_left.txt
 cortical_thickness -tlaplace -fwhm 20 -transform ./inputs/bigbrain_to_icbm2009b_lin.xfm ./inputs/white_right_rsl_327680.obj ./inputs/gray_right_rsl_327680.obj ./outputs/BigBrain_native_rms_rsl_tlaplace_20mm_right.txt
 ```
+## 2021-08-23
+### Sample R1 at 25% in WM
+Processing
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+
+########### FOR 25% of CT in WM
+#Apply transforms to 25_surface
+for file in ./transform_combined/*;
+do
+echo transform_objects ../t1t2_ratio/25_WM_surface/$(basename $file _combined.xfm)_WM_25_surface_left.obj $file ./25_WM_surface_transformed/$(basename $file _combined.xfm)_transformed_left.obj 
+echo transform_objects ../t1t2_ratio/25_WM_surface/$(basename $file _combined.xfm)_WM_25_surface_right.obj $file ./25_WM_surface_transformed/$(basename $file _combined.xfm)_transformed_right.obj 
+done > ./joblist_transform_25_WM_surface
+
+# Evaluate scan values on the 25_WM_surface - unsmoothed
+module unload CIVET/2.1.0
+module load minc-toolkit/1.9.17
+
+for file in ./qT1_raw/*;
+do
+echo volume_object_evaluate $file ./25_WM_surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_left.obj ./results_25_WM/unsmoothed/$(basename $file _qt1_raw.mnc)_25_WM_unsmoothed_left.txt 
+echo volume_object_evaluate $file ./25_WM_surface_transformed/$(basename $file _qt1_raw.mnc)_transformed_right.obj ./results_25_WM/unsmoothed/$(basename $file _qt1_raw.mnc)_25_WM_unsmoothed_right.txt
+done > ./joblist_25_WM_unsmoothed
+
+# Smooth values
+
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_25_WM/unsmoothed/*left*;
+do
+echo depth_potential -smooth 20 ./results_25_WM/unsmoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_unsmoothed_left.txt ./25_WM_surface_transformed/$(basename $file _25_WM_unsmoothed_left.txt)_transformed_left.obj  ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_left.txt
+echo depth_potential -smooth 20 ./results_25_WM/unsmoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_unsmoothed_right.txt ./25_WM_surface_transformed/$(basename $file _25_WM_unsmoothed_left.txt)_transformed_right.obj  ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_right.txt
+done > ./joblist_25_WM_smoothed
+
+# Resample into RSL space
+for file in ./results_25_WM/unsmoothed/*left*; 
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ../t1t2_ratio/25_WM_surface/$(basename $file _25_WM_unsmoothed_left.txt)_WM_25_surface_left.obj ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_left.txt ../t1t2_ratio/surf_maps/$(basename $file _25_WM_unsmoothed_left.txt)_left_surfmap.sm ./results_25_WM/resampled/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ../t1t2_ratio/25_WM_surface/$(basename $file _25_WM_unsmoothed_left.txt)_WM_25_surface_right.obj ./results_25_WM/smoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_smoothed_right.txt ../t1t2_ratio/surf_maps/$(basename $file _25_WM_unsmoothed_left.txt)_right_surfmap.sm ./results_25_WM/resampled/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_rsl_right.txt
+done > ./joblist_25_WM_resampled
+
+# Compute inverse of resampled values
+for file in ./results_25_WM/resampled/*left*;
+do
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results_25_WM/resampled/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_left.txt ./results_25_WM/rsl_inverse/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_left.txt
+echo vertstats_math -old_style_file -div ./bunch_of_ones.txt ./results_25_WM/resampled/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_right.txt ./results_25_WM/rsl_inverse/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_right.txt
+done > ./joblist_25_WM_rsl_inverse
+
+# x1000
+for file in ./results_25_WM/resampled/*left*;
+do
+echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25_WM/rsl_inverse/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_left.txt ./results_25_WM/rsl_inverse_times1000/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_times1000_left.txt
+echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25_WM/rsl_inverse/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_right.txt ./results_25_WM/rsl_inverse_times1000/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_times1000_right.txt
+done > ./joblist_25_WM_rsl_inverse_times1000
+```
