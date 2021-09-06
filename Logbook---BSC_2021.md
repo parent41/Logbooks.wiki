@@ -1994,3 +1994,19 @@ echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25_WM/rs
 echo vertstats_math -old_style_file -mult ./bunch_of_1000.txt ./results_25_WM/rsl_inverse/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_right.txt ./results_25_WM/rsl_inverse_times1000/$(basename $file _25_WM_rsl_left.txt)_25_WM_rsl_inv_times1000_right.txt
 done > ./joblist_25_WM_rsl_inverse_times1000
 ```
+## 2021-09-06
+### BigBrain intensities at 50% of CT in GM
+Smooth BigBrain intensities
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+depth_potential -smooth 20 ./BigBrain_GM_50_left_div100.txt ../surfaces/GM_50_surfaces/BigBrain_GM_50_surface_left.obj ./BigBrain_GM_50_left_div100_20mm.txt
+depth_potential -smooth 20 ./BigBrain_GM_50_right_div100.txt ../surfaces/GM_50_surfaces/BigBrain_GM_50_surface_right.obj ./BigBrain_GM_50_right_div100_20mm.txt
+
+for file in ./*.txt
+do
+head -n 40962 $file > ./$(basename $file .txt)_40962.txt
+done
+```
