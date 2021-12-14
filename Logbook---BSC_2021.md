@@ -2010,3 +2010,23 @@ do
 head -n 40962 $file > ./$(basename $file .txt)_40962.txt
 done
 ```
+## 2021-12-14
+### BigBrain: invert GM and SWM intensities (the ones compared to T1w/T2w ratio)
+Process
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./inputs/BigBrain/*GM*40962*;
+do
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+done
+
+for file in ./inputs/BigBrain/*WM*40962*;
+do
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+done
+```
