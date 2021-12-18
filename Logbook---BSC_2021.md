@@ -2030,3 +2030,28 @@ vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(base
 vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
 done
 ```
+
+## 2021-12-18
+### Processing and analyses with 5mm smoothing (like Tardif comments)
+Process t1t2_ratio_50_GM and t1t2_ratio_25_WM resampled_only
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-toolkit-extras/1.0 minc-stuffs/0.1.24^minc-toolkit-1.9.17 qbatch
+module unload minc-toolkit/1.9.17
+module load CIVET/2.1.0
+
+for file in ./results_25_WM/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./25_WM_surface/$(basename $file _25_WM_unsmoothed_left.txt)_WM_25_surface_left.obj ./results_25_WM/unsmoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_unsmoothed_left.txt ./surf_maps/$(basename $file _25_WM_unsmoothed_left.txt)_left_surfmap.sm ./results_25_WM/resampled_only/$(basename $file _left.txt)_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./25_WM_surface/$(basename $file _25_WM_unsmoothed_left.txt)_WM_25_surface_right.obj ./results_25_WM/unsmoothed/$(basename $file _25_WM_unsmoothed_left.txt)_25_WM_unsmoothed_right.txt ./surf_maps/$(basename $file _25_WM_unsmoothed_left.txt)_right_surfmap.sm ./results_25_WM/resampled_only/$(basename $file _left.txt)_rsl_right.txt
+done > ./joblist_25_WM_resampled
+
+for file in ./results_50/unsmoothed/*left*;
+do
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_left.obj ./mid_surface/$(basename $file _50_GM_unsmoothed_left.txt)_mid_surface_left_81920.obj ./results_50/unsmoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_unsmoothed_left.txt ./surf_maps/$(basename $file _50_GM_unsmoothed_left.txt)_left_surfmap.sm ./results_50/resampled_only/$(basename $file _left.txt)_rsl_left.txt
+echo surface-resample /opt/quarantine/CIVET/2.1.0/build/CIVET-2.1.0/models/icbm/icbm_avg_mid_sym_mc_right.obj ./mid_surface/$(basename $file _50_GM_unsmoothed_left.txt)_mid_surface_right_81920.obj ./results_50/unsmoothed/$(basename $file _50_GM_unsmoothed_left.txt)_50_GM_unsmoothed_right.txt ./surf_maps/$(basename $file _50_GM_unsmoothed_left.txt)_right_surfmap.sm ./results_50/resampled_only/$(basename $file _left.txt)_rsl_right.txt
+done > ./joblist_50_GM_resampled
+```
+Smooth after residualizing for curvature
+```
+
+```
