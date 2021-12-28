@@ -12,7 +12,3 @@ mv /data/chamal/projects/paroli/WMH_AD/raw_data/FLAIR/* /data/chamal/projects/pa
 ```
 
 ## 2021-12-28
-### Copy-pastes
-```
-scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*MPRAGE* /data/chamal/projects/paroli/raw_data/ADB/T1w_new
-```
