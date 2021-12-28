@@ -9,5 +9,10 @@ mv /data/chamal/projects/paroli/WMH_AD/raw_data/FLAIR/ADB* /data/chamal/projects
 mv /data/chamal/projects/paroli/WMH_AD/raw_data/T1/* /data/chamal/projects/paroli/raw_data/prevent_AD/T1w
 mv /data/chamal/projects/paroli/WMH_AD/raw_data/T2/* /data/chamal/projects/paroli/raw_data/prevent_AD/T2w
 mv /data/chamal/projects/paroli/WMH_AD/raw_data/FLAIR/* /data/chamal/projects/paroli/raw_data/prevent_AD/FLAIR
+```
 
+## 2021-12-28
+### Copy-pastes
+```
+scp /data/chamal/projects/ad-biomarkers/subject_scans/*/*/minc/*MPRAGE* /data/chamal/projects/paroli/raw_data/ADB/T1w_new
 ```
