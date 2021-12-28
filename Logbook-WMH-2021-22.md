@@ -15,7 +15,9 @@ mv /data/chamal/projects/paroli/WMH_AD/raw_data/FLAIR/* /data/chamal/projects/pa
 ### WMH segmentation test on Niagara with preprocessing
 Setting up virtual environment in Niagara
 ```
-virtualenv --system-site-packages ~/.virtualenvs/VirtEnv
+module load NiaEnv/2019b intelpython2
+conda create -n CondaEnv python=2.7.13
+source activate CondaEnv
 conda install -c hcc minc
 ```
 
