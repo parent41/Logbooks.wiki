@@ -12,3 +12,14 @@ mv /data/chamal/projects/paroli/WMH_AD/raw_data/FLAIR/* /data/chamal/projects/pa
 ```
 
 ## 2021-12-28
+### WMH segmentation test on Niagara with preprocessing
+Setting up virtual environment in Niagara
+```
+virtualenv --system-site-packages ~/.virtualenvs/VirtEnv
+conda install -c hcc minc
+```
+
+Processing test for one subject
+```
+python ./WMHSP.py -c RF -i WMH_ADB0002_niagara.csv -d Y -m model_t1w_mask.mnc -f 10 -o output/ -t Preprocessed/ -e PT -n WMH_ADB0002_niagara.csv -p Trained_Classifiers/
+```
