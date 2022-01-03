@@ -35,3 +35,25 @@ conda create -n TestEnv
 conda install -c hcc minc
 
 python ./WMHSP.py -c RF -i ./WMH_ADB0002_CIC.csv -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./WMH_ADB0002_CIC.csv -p ./Trained_Classifiers/
+```
+### New env on Niagara
+Create env
+```
+module load NiaEnv/2018a python/2.7.14-anaconda5.1.0
+virtualenv --system-site-packages ./WMH_env
+
+source ~/.virtualenvs/WMH_env/bin/activate
+
+conda install -c hcc minc
+```
+Didn't work...
+Try other way
+```
+module load intelpython2/2019u5
+virtualenv --system-site-packages ./WMH_env2
+
+source ~/.virtualenvs/WMH_env2/bin/activate
+
+conda install -c hcc minc
+```
+Also didn't work...
