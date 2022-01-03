@@ -23,5 +23,15 @@ conda install -c hcc minc
 
 Processing test for one subject
 ```
-python ./WMHSP.py -c RF -i WMH_ADB0002_niagara.csv -d Y -m model_t1w_mask.mnc -f 10 -o output/ -t Preprocessed/ -e PT -n WMH_ADB0002_niagara.csv -p Trained_Classifiers/
+python ./WMHSP.py -c RF -i ./WMH_ADB0002_niagara.csv -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./WMH_ADB0002_niagara.csv -p ./Trained_Classifiers/
 ```
+## 2022-01-03
+### Testing WMH segmentation alg on CIC
+Processing test for one subject
+```
+module load anaconda/4.3.0-python2.7 minc-toolkit/1.9.17
+
+conda create -n TestEnv
+conda install -c hcc minc
+
+python ./WMHSP.py -c RF -i ./WMH_ADB0002_CIC.csv -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./WMH_ADB0002_CIC.csv -p ./Trained_Classifiers/
