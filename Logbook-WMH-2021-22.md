@@ -79,6 +79,7 @@ conda install pandas
 conda install scipy
 conda install matplotlib
 conda install statsmodels
+conda install spyder
 
 #Install pyls
 conda info --envs # obtain the /path/to/PLS_venv
