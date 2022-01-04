@@ -6,5 +6,8 @@ Welcome to the oli wiki!
 
 [Logbook Collab NIMG](https://github.com/parent41/Logbooks/wiki/Logbook---Collab-NIMG)
 
-[Logbook WMH](https://github.com/parent41/Logbooks/wiki/Logbook---WMH)
+[Logbook WMH 2020](https://github.com/parent41/Logbooks/wiki/Logbook---WMH)
+
+[Logbook WMH 2021-2022](https://github.com/parent41/Logbooks/wiki/Logbook-WMH-2021-22)
+
 
