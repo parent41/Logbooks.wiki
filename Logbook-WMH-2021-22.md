@@ -57,3 +57,12 @@ source ~/.virtualenvs/WMH_env2/bin/activate
 conda install -c hcc minc
 ```
 Also didn't work...
+
+## 2021-01-04
+### Retry WMH segmentation on CIC
+Without virtual environment, and changing mincnlm with minc_anlm functions in the WMHSP.py code (now WMHSP_mod.py)
+```
+module load anaconda/4.3.0-python2.7 minc-toolkit/1.9.17
+
+python ./WMHSP_mod.py -c RF -i ./WMH_ADB0002_CIC.csv -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./WMH_ADB0002_CIC.csv -p ./Trained_Classifiers/
+```
