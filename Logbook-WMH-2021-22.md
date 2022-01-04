@@ -66,3 +66,24 @@ module load anaconda/4.3.0-python2.7 minc-toolkit/1.9.17
 
 python ./WMHSP_mod.py -c RF -i ./WMH_ADB0002_CIC.csv -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./WMH_ADB0002_CIC.csv -p ./Trained_Classifiers/
 ```
+Didn't work because of scikit-learn versions...
+
+### PLS on CIC
+Set up virtual environment
+```
+module load anaconda/miniconda3
+conda create --name PLS_env
+source activate PLS_env
+conda install numpy
+conda install pandas
+conda install scipy
+conda install matplotlib
+conda install statsmodels
+
+#Install pyls
+conda info --envs # obtain the /path/to/PLS_venv
+cd /home/cic/paroli/.conda/envs/PLS_env/lib/python3.9/site-packages
+git clone https://github.com/rmarkello/pyls.git
+cd pyls
+python setup.py install
+```
