@@ -2094,4 +2094,17 @@ for file in ./*.txt
 do
 head -n 40962 $file > ./$(basename $file .txt)_40962.txt
 done
+
+# Invert
+for file in ./inputs/BigBrain/*GM*40962*;
+do
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+done
+
+for file in ./inputs/BigBrain/*WM*40962*;
+do
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
+done
 ```
