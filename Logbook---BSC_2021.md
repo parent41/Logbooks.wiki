@@ -2055,3 +2055,43 @@ Smooth after residualizing for curvature
 ```
 
 ```
+## 2022-01-07
+### Process BigBrain markers with 5mm smoothing
+Process BSC (new smooth_sigmoid_bigbrain file fith 5mm)
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.16 R/3.4.0 R-extras/3.4.0 rstudio/1.1.463 RMINC/1.5.1.0^minc-toolkit-1.9.16^R-3.4.0 mni.cortical.statistics/0.9.4 qbatch/2.2
+module unload minc-toolkit/1.9.16
+module load CIVET/2.1.0
+
+./methods/smooth_sigmoid_BigBrain.sh
+qbatch ./methods/joblist_smoothed_all
+
+for file in ./sigmoid_fit/smoothed/*
+do
+head -n 40962 $file > ./sigmoid_fit/smoothed_40962/$(basename $file .txt)_40962.txt
+done
+```
+Process cortical thickness
+```
+cortical_thickness -tlaplace -fwhm 5 -transform ./inputs/bigbrain_to_icbm2009b_lin.xfm ./inputs/white_left_rsl_327680.obj ./inputs/gray_left_rsl_327680.obj ./outputs/BigBrain_native_rms_rsl_tlaplace_5mm_left.txt
+cortical_thickness -tlaplace -fwhm 5 -transform ./inputs/bigbrain_to_icbm2009b_lin.xfm ./inputs/white_right_rsl_327680.obj ./inputs/gray_right_rsl_327680.obj ./outputs/BigBrain_native_rms_rsl_tlaplace_5mm_right.txt
+```
+BigBrain intensities
+```
+#GM_25
+depth_potential -smooth 5 ./BigBrain_GM_25_left_div100.txt ../surfaces/GM_25_surfaces/BigBrain_GM_25_surface_left.obj ./BigBrain_GM_25_left_div100_5mm.txt
+depth_potential -smooth 5 ./BigBrain_GM_25_right_div100.txt ../surfaces/GM_25_surfaces/BigBrain_GM_25_surface_right.obj ./BigBrain_GM_25_right_div100_5mm.txt
+
+#GM_50
+depth_potential -smooth 5 ./BigBrain_GM_50_left_div100.txt ../surfaces/GM_50_surfaces/BigBrain_GM_50_surface_left.obj ./BigBrain_GM_50_left_div100_5mm.txt
+depth_potential -smooth 5 ./BigBrain_GM_50_right_div100.txt ../surfaces/GM_50_surfaces/BigBrain_GM_50_surface_right.obj ./BigBrain_GM_50_right_div100_5mm.txt
+
+#WM_25
+depth_potential -smooth 5 ./BigBrain_WM_25_left_div100.txt ../surfaces/WM_25_surfaces/BigBrain_WM_25_surface_left.obj ./BigBrain_WM_25_left_div100_5mm.txt
+depth_potential -smooth 5 ./BigBrain_WM_25_right_div100.txt ../surfaces/WM_25_surfaces/BigBrain_WM_25_surface_right.obj ./BigBrain_WM_25_right_div100_5mm.txt
+
+for file in ./*.txt
+do
+head -n 40962 $file > ./$(basename $file .txt)_40962.txt
+done
+```
