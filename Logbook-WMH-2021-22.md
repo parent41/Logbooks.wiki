@@ -88,3 +88,32 @@ git clone https://github.com/rmarkello/pyls.git
 cd pyls
 python setup.py install
 ```
+
+## 2022-01-13
+### Retry WMH segmentation of CIC
+Try algorithm without redoing preprocessing
+```
+python ./WMHSP_mod.py -c RF -i ./Preprocessed/555519_Preprocessed.csv -d N -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./Preprocessed/555519_Preprocessed.csv -p ./Trained_Classifiers/
+```
+Error
+```
+/opt/quarantine/anaconda/4.3.0-python2.7/build/lib/python2.7/site-packages/sklearn/base.py:315: UserWarning: Trying to unpickle estimator DecisionTreeClassifier from version pre-0.18 when using version 0.18.1. This might lead to breaking code or invalid results. Use at your own risk.
+  UserWarning)
+Traceback (most recent call last):
+  File "./WMHSP_mod.py", line 1566, in <module>
+    main(sys.argv[1:])
+  File "./WMHSP_mod.py", line 1381, in main
+    clf=joblib.load(path_saved_classifier)
+  File "/opt/quarantine/anaconda/4.3.0-python2.7/build/lib/python2.7/site-packages/sklearn/externals/joblib/numpy_pickle.py", line 575, in load
+    obj = _unpickle(fobj, filename, mmap_mode)
+  File "/opt/quarantine/anaconda/4.3.0-python2.7/build/lib/python2.7/site-packages/sklearn/externals/joblib/numpy_pickle.py", line 507, in _unpickle
+    obj = unpickler.load()
+  File "/opt/quarantine/anaconda/4.3.0-python2.7/build/lib/python2.7/pickle.py", line 864, in load
+    dispatch[key](self)
+  File "/opt/quarantine/anaconda/4.3.0-python2.7/build/lib/python2.7/site-packages/sklearn/externals/joblib/numpy_pickle.py", line 327, in load_build
+    Unpickler.load_build(self)
+  File "/opt/quarantine/anaconda/4.3.0-python2.7/build/lib/python2.7/pickle.py", line 1223, in load_build
+    setstate(state)
+  File "sklearn/tree/_tree.pyx", line 632, in sklearn.tree._tree.Tree.__setstate__ (sklearn/tree/_tree.c:8137)
+KeyError: 'max_depth'
+```
