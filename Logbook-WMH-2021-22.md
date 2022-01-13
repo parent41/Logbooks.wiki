@@ -117,3 +117,4 @@ Traceback (most recent call last):
   File "sklearn/tree/_tree.pyx", line 632, in sklearn.tree._tree.Tree.__setstate__ (sklearn/tree/_tree.c:8137)
 KeyError: 'max_depth'
 ```
+sklearn version in Anaconda 2.5.0: 0.17
