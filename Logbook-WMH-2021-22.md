@@ -93,6 +93,8 @@ python setup.py install
 ### Retry WMH segmentation of CIC
 Try algorithm without redoing preprocessing
 ```
+module load anaconda/4.3.0-python2.7 minc-toolkit/1.9.17
+
 python ./WMHSP_mod.py -c RF -i ./Preprocessed/555519_Preprocessed.csv -d N -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./Preprocessed/555519_Preprocessed.csv -p ./Trained_Classifiers/
 ```
 Error
@@ -118,3 +120,10 @@ Traceback (most recent call last):
 KeyError: 'max_depth'
 ```
 sklearn version in Anaconda 2.5.0: 0.17
+Try segmentation alg with Anaconda 2.5.0 module loaded instead
+```
+module load anaconda/2.5 minc-toolkit/1.9.18
+
+python ./WMHSP_mod.py -c RF -i ./Preprocessed/555519_Preprocessed.csv -d N -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./Preprocessed/555519_Preprocessed.csv -p ./Trained_Classifiers/
+```
+Worked after Gabe installed pyezminc on Anaconda 2.5.0 module
