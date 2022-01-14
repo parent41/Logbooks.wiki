@@ -139,3 +139,8 @@ do
 echo python ./WMHSP_mod.py -c RF -i $file -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n $file -p ./Trained_Classifiers/
 done > joblist
 ```
+Only processing worked
+Try WMH segmentation for one subject
+```
+python ./WMHSP_mod.py -c RF -i ./Preprocessed/932875_Preprocessed.csv -d N -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./Preprocessed/932875_Preprocessed.csv -p ./Trained_Classifiers/
+```
