@@ -130,3 +130,12 @@ Worked after Gabe installed pyezminc on Anaconda 2.5.0 module
 
 ## 2022-01-14
 ### Process WMH for all ADB cohort
+input_csv folder contains csv files with (subject, T1 path, T2 path)
+```
+#!/bin/bash
+
+for file in ./input_csv/*;
+do
+echo python ./WMHSP_mod.py -c RF -i $file -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n $file -p ./Trained_Classifiers/
+done > joblist
+```
