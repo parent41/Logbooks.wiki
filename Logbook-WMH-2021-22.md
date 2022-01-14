@@ -127,3 +127,6 @@ module load anaconda/2.5 minc-toolkit/1.9.18
 python ./WMHSP_mod.py -c RF -i ./Preprocessed/555519_Preprocessed.csv -d N -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./Preprocessed/555519_Preprocessed.csv -p ./Trained_Classifiers/
 ```
 Worked after Gabe installed pyezminc on Anaconda 2.5.0 module
+
+## 2022-01-14
+### Process WMH for all ADB cohort
