@@ -166,3 +166,9 @@ Try WMH segmentation
 ```
 python ./WMHSP_mod.py -c RF -i ./WMH_ADB0002_niagara.csv -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./WMH_ADB0002_niagara.csv -p ./Trained_Classifiers/
 ```
+Copy-paste all raw files
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/ADB/T1w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T1
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/ADB/T2w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T2
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/input_csv_niag/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/input_csv
+```
