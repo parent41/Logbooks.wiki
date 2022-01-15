@@ -162,3 +162,7 @@ git clone https://github.com/BIC-MNI/pyezminc/blob/master/setup.py
 cd pyezminc
 /home/m/mchakrav/parent41/.virtualenvs/WMH_env/bin/python setup.py install
 ```
+Try WMH segmentation
+```
+python ./WMHSP_mod.py -c RF -i ./WMH_ADB0002_niagara.csv -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./WMH_ADB0002_niagara.csv -p ./Trained_Classifiers/
+```
