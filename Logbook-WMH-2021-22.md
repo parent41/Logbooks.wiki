@@ -144,3 +144,21 @@ Try WMH segmentation for one subject
 ```
 python ./WMHSP_mod.py -c RF -i ./Preprocessed/932875_Preprocessed.csv -d N -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n ./Preprocessed/932875_Preprocessed.csv -p ./Trained_Classifiers/
 ```
+
+### Try to run WMH alg on Niagara, memory problems on CIC
+Create new virtual environment
+```
+module load python/2.7.15
+module load cobralab/2019b
+cd ~/.virtualenvs
+virtualenv --system-site-packages ~/.virtualenvs/WMH_env
+source ~/.virtualenvs/WMH_env/bin/activate
+
+#Downgrade packages to the same version as anaconda 2.5
+pip install --upgrade numpy==1.10.4
+pip install --upgrade scikit-learn==0.17
+
+git clone https://github.com/BIC-MNI/pyezminc/blob/master/setup.py
+cd pyezminc
+/home/m/mchakrav/parent41/.virtualenvs/WMH_env/bin/python setup.py install
+```
