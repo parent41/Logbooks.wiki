@@ -171,4 +171,6 @@ Copy-paste all raw files
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/ADB/T1w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T1
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/ADB/T2w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T2
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/input_csv_niag/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/input_csv
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/prevent_AD/T1w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T1
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/prevent_AD/T2w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T2
 ```
