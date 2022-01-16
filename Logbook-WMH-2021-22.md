@@ -174,3 +174,16 @@ rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/project
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/prevent_AD/T1w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T1
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/prevent_AD/T2w/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/T2
 ```
+
+## Run WMH segmentation for all ADB
+```
+module load python/2.7.15 cobralab/2019b
+source /home/m/mchakrav/parent41/.virtualenvs/WMH_env/bin/activate
+
+for file in ./input_csv/*;
+do
+echo python ./WMHSP_mod.py -c RF -i $file -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n $file -p ./Trained_Classifiers/
+done > joblist
+
+qbatch -N WMH_AD -w 12:00:00 joblist
+```
