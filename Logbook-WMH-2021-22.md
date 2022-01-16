@@ -185,5 +185,5 @@ do
 echo python ./WMHSP_mod.py -c RF -i $file -d Y -m ./model_t1w_mask.mnc -f 10 -o ./output/ -t ./Preprocessed/ -e PT -n $file -p ./Trained_Classifiers/
 done > joblist
 
-qbatch -N WMH_AD -w 12:00:00 joblist
+qbatch -N WMH_AD --chunksize 1 -w 12:00:00 joblist
 ```
