@@ -187,3 +187,8 @@ done > joblist
 
 qbatch -N WMH_AD --chunksize 1 -w 12:00:00 joblist
 ```
+Transfer results back to CIC
+```
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/output/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/WMH_processing_pre_inc/output
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/Preprocessed/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/WMH_processing_pre_inc/Preprocessed
+```
