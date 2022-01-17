@@ -192,3 +192,15 @@ Transfer results back to CIC
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/output/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/WMH_processing_pre_inc/output
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD/Preprocessed/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/WMH_processing_pre_inc/Preprocessed
 ```
+
+## 2022-01-17
+### Bpipe for ADB
+Processing (NOT RUN YET)
+```
+git clone https://github.com/CobraLab/minc-bpipe-library.git
+rm minc-bpipe-library/bpipe.config
+mkdir bpipe-outputs && cd bpipe-outputs
+module load cobralab
+../minc-bpipe-library/bpipe-batch.sh ../minc-bpipe-library/pipeline.bpipe /path/to/my/inputs/*.mnc > joblist #to generate a joblist
+qbatch -N myjobname --chunksize 1 --walltime=8:00:00 joblist #to submit jobs to Niagara queing system
+```
