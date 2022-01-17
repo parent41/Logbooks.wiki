@@ -204,3 +204,10 @@ module load cobralab
 ../minc-bpipe-library/bpipe-batch.sh ../minc-bpipe-library/pipeline.bpipe /path/to/my/inputs/*.mnc > joblist #to generate a joblist
 qbatch -N myjobname --chunksize 1 --walltime=8:00:00 joblist #to submit jobs to Niagara queing system
 ```
+### Get raw MP2RAGE data for ADB and prevent_AD
+copy-pastes
+```
+scp /data/chamal/projects/aurelie/T2star_MP2RAGE/NEW/MP2RAGE_raw/ADB* /data/chamal/projects/paroli/raw_data/ADB/MP2RAGE
+scp /data/chamal/projects/aurelie/T2star_MP2RAGE/NEW/MP2RAGE_raw/ABD* /data/chamal/projects/paroli/raw_data/ADB/MP2RAGE
+scp /data/chamal/projects/aurelie/T2star_MP2RAGE/NEW/MP2RAGE_raw/MTL* /data/chamal/projects/paroli/raw_data/prevent_AD/MP2RAGE
+```
