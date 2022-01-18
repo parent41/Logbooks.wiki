@@ -211,3 +211,45 @@ scp /data/chamal/projects/aurelie/T2star_MP2RAGE/NEW/MP2RAGE_raw/ADB* /data/cham
 scp /data/chamal/projects/aurelie/T2star_MP2RAGE/NEW/MP2RAGE_raw/ABD* /data/chamal/projects/paroli/raw_data/ADB/MP2RAGE
 scp /data/chamal/projects/aurelie/T2star_MP2RAGE/NEW/MP2RAGE_raw/MTL* /data/chamal/projects/paroli/raw_data/prevent_AD/MP2RAGE
 ```
+
+## 2022-01-18
+### Downsample T2w to 1mm iso and upsample T1w to 0.64mm iso
+Processing
+```
+cd /data/chamal/projects/paroli/raw_data
+
+# Upsample T1w of ADB and prevent_AD to 0.64mm isotropic
+
+module load minc-toolkit/1.9.18 qbatch
+
+mkdir ./ADB/T1w_up064mm
+for file in ./ADB/T1w/*;
+do
+echo autocrop -isostep 0.64 $file ./ADB/T1w_up064mm/$(basename $file .mnc)_up064mm.mnc
+done > joblist_upsample
+
+mkdir ./prevent_AD/T1w_up064mm
+for file in ./prevent_AD/T1w/*;
+do
+echo autocrop -isostep 0.64 $file ./prevent_AD/T1w_up064mm/$(basename $file .mnc)_up064mm.mnc
+done >> joblist_upsample
+
+qbatch joblist_upsample
+
+# Downsample T2w of ADB and prevent_AD to 1mm isotropic
+module load minc-toolkit/1.9.18 qbatch
+
+mkdir ./ADB/T2w_down1mm
+for file in ./ADB/T2w/*;
+do
+echo autocrop -isostep 1 $file ./ADB/T2w_down1mm$(basename $file .mnc)_down1mm.mnc
+done > joblist_downsample
+
+mkdir ./prevent_AD/T2w_down1mm
+for file in ./prevent_AD/T2w/*;
+do
+echo autocrop -isostep 1 $file ./prevent_AD/T2w_down1mm$(basename $file .mnc)_down1mm.mnc
+done >> joblist_downsample
+
+qbatch joblist_downsample
+```
