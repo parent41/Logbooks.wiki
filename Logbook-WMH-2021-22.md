@@ -260,4 +260,5 @@ rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/project
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/prevent_AD/T2w_down1mm/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD_2/T2_down1mm
 scp /home/m/mchakrav/parent41/scratch/WMH_AD/T1/* /home/m/mchakrav/parent41/scratch/WMH_AD_2/T1/
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/WMH_processing_2/input_csv/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD_2/input_csv
+scp /home/m/mchakrav/parent41/scratch/WMH_AD/Trained_Classifiers/* /home/m/mchakrav/parent41/scratch/WMH_AD_2/Trained_Classifiers/
 ```
