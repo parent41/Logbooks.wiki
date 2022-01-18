@@ -253,3 +253,11 @@ done >> joblist_downsample
 
 qbatch joblist_downsample
 ```
+## WMH segmentation run with downsampled T2w
+Copy-paste downsampled T2w to Niagara (and other inputs)
+```
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/ADB/T2w_down1mm/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD_2/T2_down1mm
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/raw_data/prevent_AD/T2w_down1mm/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD_2/T2_down1mm
+scp /home/m/mchakrav/parent41/scratch/WMH_AD/T1/* /home/m/mchakrav/parent41/scratch/WMH_AD_2/T1/
+rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/WMH_processing_2/input_csv/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD_2/input_csv
+```
