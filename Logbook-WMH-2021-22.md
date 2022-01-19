@@ -269,3 +269,20 @@ Copy-pastes
 ```
 rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe_ADB/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/bpipe/ADB
 ```
+### Transform Mahsa's WMH masks from stx to native space
+Processing
+```
+module load minc-toolkit/1.9.18 qbatch
+
+for file in ./WMH_processing_mahsa/WMHs_mask_MNI/*;
+do
+echo mincresample $file -transform ./WMH_processing_mahsa/WMHs_transforms/$(basename $file _WMH_RF.mnc)_V1_t1_stx2.xfm ./WMH_processing_mahsa/WMHs_mask_native/$(basename $file .mnc)_native.mnc -invert_transform -like ../raw_data/ADB/T1w/$(basename $file _WMH_RF.mnc)_t1.mnc -nearest -clobber
+done > joblist
+```
+Calculate WMH volume
+```
+for file in ./WMH_processing_mahsa/WMHs_mask_native/*;
+do
+mincstats -mask $file -mask_binvalue 0,1 $file > ./WMH_processing_mahsa/WMHs_all_volume_native/$(basename $file _WMH_RF_native.mnc)_WMH_native_all_volume.txt
+done
+```
