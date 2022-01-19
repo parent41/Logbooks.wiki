@@ -262,3 +262,10 @@ scp /home/m/mchakrav/parent41/scratch/WMH_AD/T1/* /home/m/mchakrav/parent41/scra
 rsync -avz -e 'ssh -p 8764' paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/WMH_AD/WMH_processing_2/input_csv/* /gpfs/fs0/scratch/m/mchakrav/parent41/WMH_AD_2/input_csv
 scp /home/m/mchakrav/parent41/scratch/WMH_AD/Trained_Classifiers/* /home/m/mchakrav/parent41/scratch/WMH_AD_2/Trained_Classifiers/
 ```
+
+## 2022-01-19
+### Transfer bpipe ADB results to CIC
+Copy-pastes
+```
+rsync -avz -e 'ssh -p 8764' /gpfs/fs0/scratch/m/mchakrav/parent41/bpipe_ADB/* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/bpipe/ADB
+```
