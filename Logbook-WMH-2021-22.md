@@ -286,3 +286,17 @@ do
 mincstats -mask $file -mask_binvalue 0,1 $file > ./WMH_processing_mahsa/WMHs_all_volume_native/$(basename $file _WMH_RF_native.mnc)_WMH_native_all_volume.txt
 done
 ```
+## 2022-01-20
+### iterativeN3 preprocessing
+On niagara (modified iterativeN3.sh script for ADNI template instead of ICBM)
+```
+cd ~/scratch/WMH_AD_2/iterativeN3
+
+# Make joblist
+module load cobralab
+
+for file in ../T1/*;
+do
+echo ./iterativeN3.sh $file $(basename $file .mnc)_itN3.mnc
+done > joblist
+```
