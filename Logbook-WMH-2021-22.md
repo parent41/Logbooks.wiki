@@ -299,4 +299,6 @@ for file in ../T1/*;
 do
 echo ./iterativeN3.sh $file $(basename $file .mnc)_itN3.mnc
 done > joblist
+
+qbatch --chunksize 20 -w 8:00:00 -N itN3_ADB joblist
 ```
