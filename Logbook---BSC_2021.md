@@ -2133,8 +2133,30 @@ if echo "$atlas_names" | grep -q "AAL"; then
   atlas_names=temp_atlas_names.txt
 fi
 
-for file in ./results/mean_all_BSC_left_spin_test.txt; do
-#echo $(paste $atlas_left $file | column -O $'\t' -t)
-  paste $atlas_left $file | column -o $'\t' -t > ./results/$(basename $file .txt)_DKT308.txt
+for file in ./results/*_left_spin_test.csv; do
+scp $file ./results/$(basename $file .csv).txt
+  paste $atlas_left ./results/$(basename $file .csv).txt | column -o $'\t' -t > ./results/$(basename $file .csv)_DKT308.txt
+done
+for file in ./results/*_right_spin_test.csv; do
+scp $file ./results/$(basename $file .csv).txt
+  paste $atlas_right ./results/$(basename $file .csv).txt | column -o $'\t' -t > ./results/$(basename $file .csv)_DKT308.txt
+done
+
+## Run get_regional_gyrif.py
+markers=('CT' 'GWC' 'BSC' 't1t2_ratio_25' 't1t2_ratio_50' 't1t2_ratio_25_WM')
+
+for i in ${!markers[@]}; do
+
+  # left hemi
+  lh_gyrif=./results/mean_all_${markers[i]}_left_spin_test_DKT308.txt
+  lh_filename=mean_all_${markers[i]}_left_spin_test_DKT308
+  # echo $lh_filename
+  python3 get_regional_gyrif.py $lh_gyrif $lh_filename DKT308_regions_names_left.txt
+
+  # right hemi
+  rh_gyrif=./results/mean_all_${markers[i]}_right_spin_test_DKT308.txt
+  rh_filename=mean_all_${markers[i]}_right_spin_test_DKT308
+  # echo $rh_filename
+  python3 get_regional_gyrif.py $rh_gyrif $rh_filename DKT308_regions_names_right.txt
 done
 ```
