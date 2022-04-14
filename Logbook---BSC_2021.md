@@ -2159,4 +2159,6 @@ for i in ${!markers[@]}; do
   # echo $rh_filename
   python3 get_regional_gyrif.py $rh_gyrif $rh_filename DKT308_regions_names_right.txt
 done
+
+rsync -r -avz -e 'ssh -p 8764' ./* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis_noLAM/descriptive_stats
 ```
