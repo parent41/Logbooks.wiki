@@ -2108,3 +2108,30 @@ vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(base
 vertstats_math -old_style_file -div ./bunch_of_ones.txt ./inputs/BigBrain/$(basename $file .txt).txt ./inputs/BigBrain/$(basename $file .txt)_inv.txt
 done
 ```
+
+## 2022-04-14
+### Parcellate average MRI markers into DKT 308 regions parcellation
+Run script from [gyrification wiki](https://github.com/CoBrALab/documentation/wiki/Computing-local-gyrification-from-CIVET-outputs#computing-regional-averages)
+```
+cd /data/chamal/projects/paroli/BSC_validation/Analysis_noLAM/descriptive_stats
+
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17 R/3.5.1  RMINC/1.5.2.3^minc-toolkit-1.9.17^R-3.5.1 rstudio/1.1.463 mni.cortical.statistics/0.9.4
+
+atlas_left=./CIVET_DKT308_left.txt
+atlas_right=./CIVET_DKT308_right.txt
+atlas_names=./DKT308_regions_names.txt
+subject_dir=./results
+feature_left=DKT_CT_left # feature name
+feature_right=DKT_CT_right
+
+# The DKT and AAL region number-to-name files are formatted differently. The below code cleans up the AAL region names file to match the DKT file if AAL is used
+if echo "$atlas_names" | grep -q "AAL"; then
+  is_aal=true
+  cat $atlas_names | tr -s "[:blank:]" " " | cut -d" " -f 1,2 | tr -d "'" | tail -n +2 > temp_atlas_names.txt
+  atlas_names=temp_atlas_names.txt
+fi
+
+for file in ./results/*left_spin_test*; do
+  paste $atlas_left $file | column -o $'\t' -t > ./results/$(basename $file .csv)_DKT308.txt
+done
+```
