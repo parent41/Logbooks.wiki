@@ -2162,3 +2162,9 @@ done
 
 rsync -r -avz -e 'ssh -p 8764' ./* paroli@ps395560.dreamhostps.com:/data/chamal/projects/paroli/BSC_validation/Analysis_noLAM/descriptive_stats
 ```
+Spin test
+```
+module load anaconda/5.1.0-python3 minc-toolkit/1.9.17 minc-stuffs/0.1.24^minc-toolkit-1.9.17
+
+gen_surface_sphere.py
+```
