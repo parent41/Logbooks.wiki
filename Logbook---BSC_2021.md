@@ -2147,6 +2147,7 @@ markers=('CT' 'GWC' 'BSC' 't1t2_ratio_25' 't1t2_ratio_50' 't1t2_ratio_25_WM')
 
 for i in ${!markers[@]}; do
 
+echo ${markers[i]}
   # left hemi
   lh_gyrif=./results/mean_all_${markers[i]}_left_spin_test_DKT308.txt
   lh_filename=mean_all_${markers[i]}_left_spin_test_DKT308
