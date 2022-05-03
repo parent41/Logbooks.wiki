@@ -311,4 +311,6 @@ module load anaconda/5.1.0-python3 git/2.3.0
 git clone https://github.com/nighres/nighres
 conda env create --name nighres_env --file=/data/chamal/projects/paroli/Nighres/nighres/conda-nighres.yml
 conda activate nighres_env
+./nighres/build.sh
+python3 -m pip install ./nighres
 ```
